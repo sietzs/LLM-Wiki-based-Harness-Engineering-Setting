@@ -59,6 +59,7 @@ project_version_before: version|unversioned
 project_version_after: version|unversioned
 version_source: package.json|pyproject.toml|VERSION|tag-policy|none
 harness_version: installed-version
+refs: "R+ K+ PB:FEATURE+ V+ S+ E+ A? | c+ v+ a? n?"
 related_task:
   - issue|plan|PR|commit|none
 related_troubleshooting:
@@ -83,9 +84,45 @@ tags:
 |---|---|---|
 | targeted | `exact command` | passed / failed / not_run |
 | broader | `exact command` | passed / failed / not_run |
-| review | self / engineering review evidence | passed / findings |
+| self review | 전체 diff와 의미 있는 변경 라인 | passed / findings |
+| engineering review | S1/S2 필수. 적용한 review 문서와 확인 항목 | passed / findings / not_run |
+| architecture review | S2 필수 | passed / findings / N/A |
 
-실행하지 않은 검사는 이유와 남은 위험을 함께 적는다.
+실행하지 않은 검사는 이유와 남은 위험을 함께 적는다. S1 이상에서 engineering review가 `not_run`이면 완료로 보고하지 않는다.
+
+### refs 표기 규칙
+
+metadata의 `refs`는 이번 작업에서 **실제로 연 문서**를 한 줄 기호로 남긴다. 문장으로 설명하지 않는다.
+
+형식: `refs: "<team 기호> | <project 기호>"` — 대문자는 team 규칙, 소문자는 project 문서.
+
+| team | 문서 | | project | 문서 |
+|---|---|---|---|---|
+| `R` | core/TASK-ROUTING | | `s` | STACK |
+| `K` | core/RISK-TIERS | | `a` | ARCHITECTURE |
+| `PB:<TYPE>` | playbooks/`<TYPE>` | | `v` | CONVENTIONS |
+| `V` | verification/VERIFICATION | | `c` | COMMANDS |
+| `S` | review/SELF-REVIEW | | `n` | CONSTRAINTS |
+| `E` | review/ENGINEERING-REVIEW | | `t` | TROUBLESHOOTING |
+| `A` | architecture review (S2) | | `d` | DEVELOPMENT-LOG |
+| `F` | review/FEEDBACK-LOOP | | `p` | plans/active ExecPlan |
+| `W` | core/KNOWLEDGE-PROMOTION | | `b` | plans/TECH-DEBT |
+
+접미 기호 — 기호 뒤에 하나만 붙인다.
+
+| 기호 | 뜻 |
+|---|---|
+| `+` | 열어서 적용함 |
+| `?` | 확인했으나 이번 변경에 해당 없음 |
+| `!` | 필요했으나 실행하지 못함 (사유를 남은 위험에 적는다) |
+
+읽지 않은 문서는 아예 쓰지 않는다. S1 이상에서 `E`가 없거나 `E!`이면 완료로 보고하지 않는다.
+
+이 한 줄로 Harness의 어떤 규칙이 실제 작동하고 어떤 규칙이 무시되는지 확인한다.
+
+```bash
+rg -n '^refs:' .engineering/project/DEVELOPMENT-LOG.md
+```
 
 ### 결정과 남은 일
 
