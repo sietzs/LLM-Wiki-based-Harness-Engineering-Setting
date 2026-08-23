@@ -14,6 +14,7 @@ module/layer boundary, dependency direction, public contract, persistence model,
 - `.engineering/project/STACK.md`, `COMMANDS.md`
 - 관련 Wiki decisions/constraints와 provenance
 - current dependency graph와 tests
+- [../standards/CHANGE-POLICY.md](../standards/CHANGE-POLICY.md)의 decomposition 전략 (expand/migrate/contract)
 
 ## 3. Workflow
 
@@ -82,6 +83,7 @@ architecture fit, forbidden dependency, compatibility, migration, rollback, oper
 - 운영자가 rollout 상태와 failure를 관찰할 수 있다.
 - deprecated path 제거 조건과 owner가 명확하다.
 - architecture/engineering review blocker가 없다.
+- 변경이 [../standards/ENGINEERING-PRINCIPLES.md](../standards/ENGINEERING-PRINCIPLES.md)의 단순성·계층 존중·정확성 원칙을 지켰다.
 - S1 이상이면 [../review/ENGINEERING-REVIEW.md](../review/ENGINEERING-REVIEW.md)(Google Engineering Practices 기반)를 열어 4.1 Design부터 4.10 Broader Context까지 순서대로 리뷰하고, 결과 행을 검증 표에 남긴다.
 - `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남긴다. S1 이상인데 `refs`에 `E+`가 없으면 lint가 error를 낸다.
 

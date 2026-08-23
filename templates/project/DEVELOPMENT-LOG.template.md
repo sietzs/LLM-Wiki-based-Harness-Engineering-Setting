@@ -60,7 +60,7 @@ project_version_before: version|unversioned
 project_version_after: version|unversioned
 version_source: package.json|pyproject.toml|VERSION|tag-policy|none
 harness_version: installed-version
-refs: "R+ K+ PB:FEATURE+ V+ S+ E+ A? | c+ v+ a? n?"
+refs: "R+ K+ PB:FEATURE+ G+ V+ S+ E+ A? | c+ v+ a? n?"
 related_task:
   - issue|plan|PR|commit|none
 related_troubleshooting:
@@ -108,7 +108,12 @@ metadata의 `refs`는 이번 작업에서 **실제로 연 문서**를 한 줄 �
 | `E` | review/ENGINEERING-REVIEW | | `d` | DEVELOPMENT-LOG |
 | `A` | architecture review (S2) | | `p` | plans/active ExecPlan |
 | `F` | review/FEEDBACK-LOOP | | `b` | plans/TECH-DEBT |
-| `W` | core/KNOWLEDGE-PROMOTION | | | |
+| `W` | core/KNOWLEDGE-PROMOTION | | `m` | AGENT-NOTES |
+| `U` | core/AUTHORITY | | | |
+| `G` | standards/ENGINEERING-PRINCIPLES | | | |
+| `T` | standards/TESTING-POLICY | | | |
+| `C` | standards/CHANGE-POLICY | | | |
+| `D` | standards/DOCUMENTATION-POLICY | | | |
 
 접미 기호 — 기호 뒤에 하나만 붙인다.
 

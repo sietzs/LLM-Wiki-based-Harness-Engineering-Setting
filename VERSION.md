@@ -3,11 +3,11 @@
 ## Current Version
 
 ```text
-0.6.0-rc.1
+0.7.0-rc.1
 ```
 
 상태: **Automation release candidate**  
-기준일: **2026-08-23**
+기준일: **2026-08-24**
 
 이 버전은 문서·template 중심의 Harness에 자동 설치, 안전한 업데이트, 구조 검사, CI와 임시 프로젝트 회귀 테스트를 연결한 릴리스 후보다. qualifying troubleshooting뿐 아니라 완료된 개발·리팩터링의 날짜와 project version, 목적과 검증 결과를 별도 Markdown 이력으로 누적한다.
 
@@ -23,6 +23,8 @@
 - 육하원칙 요약과 상세 evidence를 함께 쓰는 troubleshooting template
 - 날짜, project version, behavior 영향과 verification을 쓰는 development log template
 - 실제 적용한 review와 참조 문서를 기록하는 `refs` 기호 줄과 `risk` 필드 계약
+- adapter에 인라인된 언어 무관 Coding Rules 13개
+- 검증·리뷰 루프의 3회 재시도 상한과 escalate 계약
 - Project Canonical Docs, ExecPlan과 Tech Debt template
 - Raw Sources + Wiki + Schema 구조와 Ingest/Query/Lint 계약
 - Codex, Claude Code 및 기타 agent adapter template
@@ -61,8 +63,9 @@
 | `0.3.0-rc.1` | install/update/lint, CI, development history, 보존 회귀 테스트 | 완료 |
 | `0.4.0-rc.1` | review 적용 여부와 참조 문서의 명시적 기록 (`refs`) | 완료 |
 | `0.5.0-rc.1` | refs/risk 기계 검사 lint, playbook 산출물 게이트, 사용 예시 문서 | 완료 |
-| `0.6.0-rc.1` | adapter 중앙 소유 전환(`AGENT-NOTES.md` 분리), Google Engineering Practices 리뷰의 명시적 참조 강제, plan lifecycle 검사 | 현재 릴리스 후보 |
-| `0.6.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
+| `0.6.0-rc.1` | adapter 중앙 소유 전환(`AGENT-NOTES.md` 분리), Google Engineering Practices 리뷰의 명시적 참조 강제, plan lifecycle 검사 | 완료 |
+| `0.7.0-rc.1` | Coding Rules 인라인, 루프 재시도 상한, 참조 그래프 전수 점검(고아 문서 배선), README 전면 재구성 | 현재 릴리스 후보 |
+| `0.7.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
 | `1.0.0` | 팀 rollout 기준, license와 운영 지표 충족 | 예정 |
 
 ## Project Version Lock
@@ -70,7 +73,7 @@
 실제 프로젝트에 설치할 때 `.engineering/team/INSTALLATION.yml`에 다음 정보를 기록한다.
 
 ```yaml
-harness_version: 0.6.0-rc.1
+harness_version: 0.7.0-rc.1
 source_repository: team-engineering-harness
 source_revision: <git-commit-or-local-snapshot>
 installed_at: <iso-8601-timestamp>
@@ -111,7 +114,17 @@ installed_at: <iso-8601-timestamp>
 
 ## RC Verification Evidence
 
-`0.6.0-rc.1`에서 추가로 확인한 항목:
+`0.7.0-rc.1`에서 추가로 확인한 항목:
+
+- 중앙 Harness 59개 파일 전수 열람 검토 (core, standards, playbooks, review, verification, maintenance, llm-wiki schema, templates, adapters, scripts, tests, CI)
+- 참조 그래프 기계 점검으로 inbound 0건 문서 2건 발견 후 배선: `standards/CHANGE-POLICY.md`(코드 playbook 4종의 Required Inputs), `maintenance/`(adapter 진입점 + README 실행 절)
+- `refs` 기호에 standards·AUTHORITY·AGENT-NOTES 추가하고 lint 토큰 패턴 동기화 — "원칙을 열어라"는 지시와 기록 수단의 불일치 해소
+- FEATURE playbook의 원칙 게이트 누락 보정 (playbook 6종 일관성)
+- `adapters/OTHER-AGENT.template.md`를 현행 canonical path와 필수 behavior로 갱신
+- adapter 95/100줄로 100줄 상한 유지
+- 중앙 lint와 전체 회귀 테스트 통과
+
+`0.6.0-rc.1`에서 확인한 항목:
 
 - 실제 pilot에서 S2 작업 2건 연속으로 engineering review가 기록되지 않은 것을 근거로, playbook 6종·adapter·리뷰 문서 자체에 Google Engineering Practices 참조를 명시
 - 완료된 plan이 `plans/active/`에 남아 있으면 lint가 경고
