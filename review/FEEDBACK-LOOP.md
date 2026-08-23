@@ -87,6 +87,8 @@ feedback fix가 다음 문제를 만들지 확인한다.
 
 reviewer 간 의견 수렴만으로 correctness를 증명하지 않는다.
 
+**반복 상한**: 같은 finding이 수정 → 재검증 → 재리뷰를 **3회** 돌고도 해소되지 않으면 루프를 계속하지 않는다. blocker면 escalate하고, 아니면 근거와 함께 follow-up으로 전환해 기록한다. 상한 도달 자체가 반복되면 [8. Repeated Failure Promotion](#8-repeated-failure-promotion)에 따라 누락된 문서·test·tool을 조사한다.
+
 ## 8. Repeated Failure Promotion
 
 같은 class의 finding이 반복되면 다음 순서로 가장 적절한 feedback 장치를 선택한다.

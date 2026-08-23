@@ -119,6 +119,7 @@ failure 발생 시:
 5. 현재 change와 무관하다는 결론에도 근거를 제시한다.
 6. 관련 fix 후 영향을 받은 stage를 재실행하고 entry의 verification/status를 갱신한다.
 7. unexplained failure를 무시하고 review로 넘어가지 않는다.
+8. **재시도 상한**: 같은 failure signature에 대한 수정 시도가 **3회** 실패하면 더 시도하지 않는다. 루프를 멈추고 `TS-*` entry를 `status: blocked`로 만들거나 갱신한 뒤, 지금까지의 가설·시도·결과를 정리해 escalate한다. "이번에는 될 것 같다"는 4번째 시도의 근거가 되지 않는다 — 새 evidence가 failure의 분류(2번)를 바꿀 때만 카운트를 리셋한다.
 
 ## 8. Flaky or Non-deterministic Checks
 

@@ -9,7 +9,7 @@
 - 개선할 구체적 문제를 설명할 수 있다.
 - 보존할 behavior와 contract가 식별되었다.
 - 현재 test가 behavior를 충분히 보호하거나 먼저 보강할 수 있다.
-- feature/bugfix를 같은 change에 섞지 않는다.
+- feature/bugfix를 같은 change에 섞지 않는다. 변경 단위 규칙은 [../standards/CHANGE-POLICY.md](../standards/CHANGE-POLICY.md)를 따른다.
 
 ## 3. Workflow
 
@@ -57,6 +57,7 @@ behavior change가 숨어들지 않았는지 모든 meaningful line을 확인한
 - 새 abstraction이 현재 복잡도를 실제로 줄인다.
 - test와 verification이 behavior 보존을 뒷받침한다.
 - 후속 refactor 후보가 현재 change에 섞이지 않았다.
+- 변경이 [../standards/ENGINEERING-PRINCIPLES.md](../standards/ENGINEERING-PRINCIPLES.md)의 단순성·계층 존중·정확성 원칙을 지켰다.
 - S1 이상이면 [../review/ENGINEERING-REVIEW.md](../review/ENGINEERING-REVIEW.md)(Google Engineering Practices 기반)를 열어 4.1 Design부터 4.10 Broader Context까지 순서대로 리뷰하고, 결과 행을 검증 표에 남긴다.
 - `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남긴다. S1 이상인데 `refs`에 `E+`가 없으면 lint가 error를 낸다.
 

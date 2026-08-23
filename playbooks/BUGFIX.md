@@ -12,6 +12,7 @@
 - runtime/environment 정보
 - existing tests와 project commands
 - `.engineering/project/TROUBLESHOOTING.md`의 유사 error signature/component 검색 결과
+- [../standards/CHANGE-POLICY.md](../standards/CHANGE-POLICY.md)의 scope contract — 최소 fix 범위를 먼저 정한다
 
 ## 3. Workflow
 
@@ -97,6 +98,7 @@ Troubleshooting register 기록과 Wiki promotion은 별개다. qualifying episo
 - regression protection 또는 대체 검증이 있다.
 - 원래 reproduction과 관련 suite 결과가 기록되었다.
 - workaround, remaining exposure와 follow-up이 공개되었다.
+- 변경이 [../standards/ENGINEERING-PRINCIPLES.md](../standards/ENGINEERING-PRINCIPLES.md)의 단순성·계층 존중·정확성 원칙을 지켰다.
 - S1 이상이면 [../review/ENGINEERING-REVIEW.md](../review/ENGINEERING-REVIEW.md)(Google Engineering Practices 기반)를 열어 4.1 Design부터 4.10 Broader Context까지 순서대로 리뷰하고, 결과 행을 검증 표에 남긴다.
 - `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남긴다. S1 이상인데 `refs`에 `E+`가 없으면 lint가 error를 낸다.
 

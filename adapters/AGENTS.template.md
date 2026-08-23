@@ -7,6 +7,7 @@ This file is centrally managed and replaced by `scripts/update`. Do not edit it 
 ## Canonical Entry Points
 
 - Lifecycle: `.engineering/team/core/HARNESS.md`
+- Engineering standards: `.engineering/team/standards/` (principles, testing, change, documentation)
 - Authority conflicts: `.engineering/team/core/AUTHORITY.md`
 - Task routing: `.engineering/team/core/TASK-ROUTING.md`
 - Risk tiers: `.engineering/team/core/RISK-TIERS.md`
@@ -19,6 +20,7 @@ This file is centrally managed and replaced by `scripts/update`. Do not edit it 
 - Engineering review: `.engineering/team/review/ENGINEERING-REVIEW.md`
 - Knowledge promotion: `.engineering/team/core/KNOWLEDGE-PROMOTION.md`
 - LLM Wiki schema: `.engineering/llm-wiki/SCHEMA.md`
+- Maintenance tasks (code hygiene, doc gardening, wiki lint): `.engineering/team/maintenance/` — run when the user requests cleanup or a documented cadence is due
 
 ## Start Every Task
 
@@ -44,6 +46,24 @@ Understand → Route → Acquire Minimal Context → Plan → Implement
 - S2: versioned ExecPlan in `.engineering/plans/active/`, risk-based validation, and architecture review.
 - Any qualifying technical failure: automatically create or update the project troubleshooting entry; do not wait for a separate request.
 - Any qualifying completed development or refactoring change: automatically append or update the project development history.
+
+## Coding Rules
+
+Apply to every code change, in any language:
+
+1. Follow the existing code's style, naming, and patterns; do not introduce your own.
+2. Do not change code outside the requested scope; record drive-by findings in TECH-DEBT instead.
+3. Verify an API, module, or field exists before importing or calling it; never guess.
+4. Match the folder and layer boundaries in ARCHITECTURE.md; lower layers never import upper ones.
+5. Prefer guard clauses; keep nesting at 3 levels or less.
+6. Extract duplication on the third occurrence, not the second.
+7. Never swallow exceptions; handle, rethrow with context, or state why it is ignored.
+8. Every external call (network, file, DB) has a timeout and a failure path.
+9. No I/O or queries inside loops; batch them.
+10. No secrets, tokens, or personal data in code, logs, or error messages.
+11. Parameterize queries and commands; never build them by string concatenation.
+12. Test behavior, not implementation; a bugfix starts with a test that reproduces the bug.
+13. Leave no dead or commented-out code; git remembers deletions.
 
 ## Hard Boundaries
 

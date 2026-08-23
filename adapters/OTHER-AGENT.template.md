@@ -28,8 +28,12 @@ Unsupported capabilities require an explicit safe fallback. Do not claim equival
 - `.engineering/team/core/HARNESS.md`
 - `.engineering/team/core/TASK-ROUTING.md`
 - `.engineering/team/core/RISK-TIERS.md`
+- `.engineering/team/core/PLANNING.md`
 - `.engineering/team/core/TROUBLESHOOTING.md`
-- `.engineering/project/`
+- `.engineering/team/core/DEVELOPMENT-LOGGING.md`
+- `.engineering/team/core/KNOWLEDGE-PROMOTION.md`
+- `.engineering/team/standards/`
+- `.engineering/project/` (project custom rules: `AGENT-NOTES.md`)
 - `.engineering/team/verification/VERIFICATION.md`
 - `.engineering/team/review/ENGINEERING-REVIEW.md`
 - `.engineering/llm-wiki/SCHEMA.md`
@@ -41,9 +45,10 @@ Unsupported capabilities require an explicit safe fallback. Do not claim equival
 3. Use a versioned ExecPlan for S2 work.
 4. Run deterministic verification before semantic review.
 5. Search and automatically create/update `.engineering/project/TROUBLESHOOTING.md` for qualifying failures.
-6. Resolve feedback and re-run affected verification.
-7. Respect `.engineering/team/` and existing Wiki raw files as read-only.
-8. Report exact verification, troubleshooting ID/non-trigger reason, and unresolved risk honestly.
+6. Resolve feedback and re-run affected verification; stop after 3 failed fix attempts on the same failure signature and escalate.
+7. Respect `.engineering/team/`, root adapters, and existing Wiki raw files as read-only; project-specific instructions belong in `.engineering/project/AGENT-NOTES.md`.
+8. Append qualifying completed changes to `.engineering/project/DEVELOPMENT-LOG.md` with `risk:` and a `refs:` symbol line for documents actually opened.
+9. Report exact verification, applied reviews, troubleshooting/development IDs or non-trigger reasons, and unresolved risk honestly.
 
 ## Tool-specific Differences
 

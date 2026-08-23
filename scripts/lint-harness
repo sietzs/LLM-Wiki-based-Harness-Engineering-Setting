@@ -127,7 +127,7 @@ def digest(path: Path) -> str:
 
 DEV_ENTRY_PATTERN = re.compile(r"^## \[(DEV-\d{8}-\d{3})\]", re.MULTILINE)
 RISK_REQUIRED_SINCE = "20260824"
-REFS_TOKEN_PATTERN = re.compile(r"^(PB:[A-Z-]+|[RKVSEAFWP]|[savcntdpb])([+?!])$")
+REFS_TOKEN_PATTERN = re.compile(r"^(PB:[A-Z-]+|[RKVSEAFWPUGTCD]|[savcntdpbm])([+?!])$")
 
 
 def check_development_refs(project: Path, lint: Lint) -> None:

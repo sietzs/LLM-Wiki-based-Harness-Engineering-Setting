@@ -53,7 +53,18 @@ happy path만이 아니라 해당되는 다음 상황을 검토한다.
 
 요구되지 않은 기존 behavior는 보존한다.
 
-## 7. Readability and Understandability
+## 7. Performance Follows the Data
+
+코드가 다루는 데이터의 실제 규모에서 시간·공간 복잡도가 요구사항을 만족해야 한다.
+
+- 입력 규모가 커질 때의 성장 곡선을 확인한다. 상수 규모 데이터에 O(n²)는 문제가 아니지만, 사용자·문서·노드 수에 비례해 자라는 경로에서는 문제다.
+- 반복문 안의 I/O, 쿼리(N+1), 불필요한 전체 스캔·정렬·직렬화를 피한다.
+- 크기가 입력에 비례해 자라는 자료구조는 상한, paging 또는 streaming 경계를 갖는다.
+- 외부 호출과 대용량 처리에는 timeout과 실패 경로가 있다.
+
+단, **측정 없는 선제 최적화는 하지 않는다.** 병목은 추측이 아니라 측정으로 확인하고, 아직 측정되지 않은 성능 우려는 최적화 대신 Tech Debt로 기록한다. 최적화는 복잡도를 올리는 변경이므로 그 자체가 evidence로 정당화되어야 한다.
+
+## 8. Readability and Understandability
 
 미래의 개발자와 에이전트가 외부 설명 없이 코드를 이해할 수 있어야 한다.
 
@@ -63,7 +74,7 @@ happy path만이 아니라 해당되는 다음 상황을 검토한다.
 - comment는 코드가 말하지 못하는 이유, 제약과 trade-off를 설명한다.
 - 코드가 이해되지 않으면 긴 review comment보다 코드 자체를 먼저 명확하게 한다.
 
-## 8. Tests and Documentation Are Part of the Change
+## 9. Tests and Documentation Are Part of the Change
 
 behavior가 바뀌면 검증과 관련 문서를 같은 변경 범위에서 고려한다.
 
@@ -73,13 +84,13 @@ behavior가 바뀌면 검증과 관련 문서를 같은 변경 범위에서 고�
 
 상세 기준은 [TESTING-POLICY.md](./TESTING-POLICY.md)와 [DOCUMENTATION-POLICY.md](./DOCUMENTATION-POLICY.md)를 따른다.
 
-## 9. Review the Whole Change
+## 10. Review the Whole Change
 
 리뷰는 diff의 일부나 실행 결과 하나만 확인하지 않는다. 설계, 기능, 복잡도, 테스트, naming, comments, style, consistency, documentation, 모든 meaningful changed line과 broader context를 확인한다.
 
 필요한 맥락은 점진적으로 확장하되, 이해하지 못한 코드를 추측으로 승인하지 않는다.
 
-## 10. Improve the System from Feedback
+## 11. Improve the System from Feedback
 
 반복되는 review finding과 defect는 개인 기억이나 더 긴 prompt에만 남기지 않는다.
 
@@ -88,7 +99,7 @@ behavior가 바뀌면 검증과 관련 문서를 같은 변경 범위에서 고�
 - 반복 작업 → tool 또는 playbook
 - 누적된 rationale → provenance가 있는 Wiki
 
-## 11. Quality Questions
+## 12. Quality Questions
 
 변경 전과 리뷰 시 확인한다.
 
