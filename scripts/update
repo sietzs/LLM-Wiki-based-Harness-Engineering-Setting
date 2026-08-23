@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: scripts/update --project PATH [--refresh-adapters]
+
+Replace only the centrally managed .engineering/team snapshot.
+Project docs, troubleshooting history, plans, Wiki, and root adapter content
+are preserved by default. Only the generated Harness version marker is synced.
+
+Options:
+  --project PATH        Installed project repository root (required)
+  --refresh-adapters    Back up and replace root AGENTS.md and CLAUDE.md
+  -h, --help            Show this help
+EOF
+}
+
+die() {
+  printf 'update: %s\n' "$*" >&2
+  exit 1
+}
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+HARNESS_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+PROJECT_DIR=""
+REFRESH_ADAPTERS=0
+
+while (($#)); do
+  case "$1" in
+    --project)
+      (($# >= 2)) || die "--project requires a path"
+      PROJECT_DIR=$2
+      shift 2
+      ;;
+    --refresh-adapters)
+      REFRESH_ADAPTERS=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      die "unknown option: $1"
+      ;;
+  esac
+done
+
+[[ -n "$PROJECT_DIR" ]] || die "--project is required"
+[[ -d "$PROJECT_DIR" ]] || die "project directory does not exist: $PROJECT_DIR"
+PROJECT_DIR=$(CDPATH= cd -- "$PROJECT_DIR" && pwd)
+TEAM_DIR="$PROJECT_DIR/.engineering/team"
+[[ -d "$TEAM_DIR" ]] || die "no installed team snapshot found; use scripts/install"
+[[ -f "$TEAM_DIR/INSTALLATION.yml" ]] || die "INSTALLATION.yml is missing; installation is incomplete"
+
+VERSION=$(awk '/^[0-9]+\.[0-9]+\.[0-9]+/{print; exit}' "$HARNESS_DIR/VERSION.md")
+[[ -n "$VERSION" ]] || die "could not read the Harness version"
+SOURCE_REVISION=$(git -C "$HARNESS_DIR" rev-parse --verify HEAD 2>/dev/null || true)
+[[ -n "$SOURCE_REVISION" ]] || SOURCE_REVISION="local-snapshot"
+INSTALLED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+BACKUP_STAMP=$(date -u +"%Y%m%dT%H%M%SZ")
+ENGINEERING_DIR="$PROJECT_DIR/.engineering"
+STAGE_DIR=$(mktemp -d "$ENGINEERING_DIR/.harness-update.XXXXXX")
+BACKUP_DIR="$ENGINEERING_DIR/.team-backup-$BACKUP_STAMP"
+UPDATE_COMPLETE=0
+
+cleanup() {
+  if ((UPDATE_COMPLETE == 0)) && [[ ! -d "$TEAM_DIR" ]] && [[ -d "$BACKUP_DIR" ]]; then
+    mv "$BACKUP_DIR" "$TEAM_DIR" || true
+  fi
+  rm -rf "$STAGE_DIR"
+}
+trap cleanup EXIT
+
+build_team_snapshot() {
+  local destination=$1
+  local directory
+
+  mkdir -p "$destination"
+  cp "$HARNESS_DIR/VERSION.md" "$destination/VERSION.md"
+  for directory in core standards playbooks verification review maintenance adapters; do
+    cp -R "$HARNESS_DIR/$directory" "$destination/$directory"
+  done
+  cat >"$destination/INSTALLATION.yml" <<EOF
+harness_version: $VERSION
+source_repository: team-engineering-harness
+source_revision: $SOURCE_REVISION
+installed_at: $INSTALLED_AT
+EOF
+}
+
+refresh_adapter() {
+  local source=$1
+  local destination=$2
+  local rendered="$STAGE_DIR/$(basename -- "$destination")"
+
+  sed "s/{{HARNESS_VERSION}}/$VERSION/g" "$source" >"$rendered"
+  if [[ -e "$destination" ]]; then
+    cp "$destination" "$destination.harness-backup-$BACKUP_STAMP"
+  fi
+  cp "$rendered" "$destination"
+}
+
+sync_version_marker() {
+  local destination="$PROJECT_DIR/AGENTS.md"
+  local rendered="$STAGE_DIR/AGENTS.version-synced.md"
+
+  [[ -f "$destination" ]] || return
+  if ! grep -q '^Harness version:' "$destination"; then
+    printf 'update: warning: AGENTS.md has no Harness version marker; content was preserved unchanged\n' >&2
+    return
+  fi
+  awk -v version="$VERSION" '
+    /^Harness version:/ { sub(/`[^`]+`/, "`" version "`") }
+    { print }
+  ' "$destination" >"$rendered"
+  if ! cmp -s "$destination" "$rendered"; then
+    cp "$rendered" "$destination"
+    printf 'update: synchronized the AGENTS.md Harness version marker\n'
+  fi
+}
+
+build_team_snapshot "$STAGE_DIR/team"
+mv "$TEAM_DIR" "$BACKUP_DIR"
+if ! mv "$STAGE_DIR/team" "$TEAM_DIR"; then
+  mv "$BACKUP_DIR" "$TEAM_DIR"
+  die "could not activate the new team snapshot; the previous snapshot was restored"
+fi
+rm -rf "$BACKUP_DIR"
+UPDATE_COMPLETE=1
+
+if ((REFRESH_ADAPTERS == 1)); then
+  refresh_adapter "$HARNESS_DIR/adapters/AGENTS.template.md" "$PROJECT_DIR/AGENTS.md"
+  if [[ -e "$PROJECT_DIR/CLAUDE.md" ]]; then
+    refresh_adapter "$HARNESS_DIR/adapters/CLAUDE.template.md" "$PROJECT_DIR/CLAUDE.md"
+  fi
+  printf 'update: root adapters refreshed; timestamped backups were retained\n'
+else
+  sync_version_marker
+  printf 'update: root adapter content preserved (use --refresh-adapters for an explicit replacement)\n'
+fi
+
+printf 'Harness updated to %s in %s\n' "$VERSION" "$PROJECT_DIR"
+printf 'Run: %s/lint-harness --project %q\n' "$SCRIPT_DIR" "$PROJECT_DIR"

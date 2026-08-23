@@ -1,0 +1,134 @@
+# Harness Version
+
+## Current Version
+
+```text
+0.3.0-rc.1
+```
+
+상태: **Automation release candidate**  
+기준일: **2026-08-20**
+
+이 버전은 문서·template 중심의 Harness에 자동 설치, 안전한 업데이트, 구조 검사, CI와 임시 프로젝트 회귀 테스트를 연결한 릴리스 후보다. qualifying troubleshooting뿐 아니라 완료된 개발·리팩터링의 날짜와 project version, 목적과 검증 결과를 별도 Markdown 이력으로 누적한다.
+
+실제 제품 프로젝트에서 장기간 사용한 pilot 결과는 아직 없으므로 production-ready `1.0.0`으로 보지 않는다.
+
+## 포함된 항목
+
+- authority, task routing, S0/S1/S2 risk와 planning
+- FEATURE, BUGFIX, REFACTOR, ARCHITECTURE, TEST, DOC playbook
+- deterministic verification 뒤 semantic review와 feedback loop
+- qualifying failure의 automatic troubleshooting capture
+- 완료된 개발·리팩터링의 automatic development history
+- 육하원칙 요약과 상세 evidence를 함께 쓰는 troubleshooting template
+- 날짜, project version, behavior 영향과 verification을 쓰는 development log template
+- Project Canonical Docs, ExecPlan과 Tech Debt template
+- Raw Sources + Wiki + Schema 구조와 Ingest/Query/Lint 계약
+- Codex, Claude Code 및 기타 agent adapter template
+- `scripts/install`, `scripts/update`, `scripts/lint-harness`
+- 임시 frontend/backend 프로젝트의 설치·업데이트·보존 회귀 테스트
+- GitHub Actions workflow
+
+## 아직 포함되지 않은 항목
+
+- 실제 제품 프로젝트의 장기 pilot 결과
+- 에이전트 세션 밖 production의 background incident monitoring
+- Sentry 등 observability 또는 incident system과의 자동 연동
+- 프로젝트 version의 자동 생성·bump
+- Windows용 native PowerShell installer
+- 실제 사용 환경의 비용·품질 지표
+- 공개 배포용 license 확정
+
+## Versioning Policy
+
+이 Harness는 Semantic Versioning을 다음과 같이 적용한다.
+
+- **MAJOR**: 프로젝트 migration 또는 명시적 재승인이 필요한 authority, lifecycle, directory contract의 비호환 변경
+- **MINOR**: 하위 호환되는 playbook, review gate, template, lint rule, automation 또는 adapter 추가
+- **PATCH**: 의미를 바꾸지 않는 설명 보정, broken link 수정과 오탈자 수정
+- **draft / rc**: 실제 프로젝트 pilot과 rollout 전 단계
+
+문구가 작아 보여도 작업 완료 조건이나 강제 수준을 바꾸면 PATCH가 아니라 MINOR 이상으로 취급한다.
+
+## Milestones
+
+| 버전 | 범위 | 상태 |
+|---|---|---|
+| `0.1.0` | Core, standards, playbooks, verification/review | 완료 |
+| `0.2.0-rc.1` | Knowledge Promotion, LLM Wiki, maintenance, adapters, 수동 설치 검증 | 완료 |
+| `0.2.0-rc.2` | automatic troubleshooting capture와 누적 template | 완료 |
+| `0.3.0-rc.1` | install/update/lint, CI, development history, 보존 회귀 테스트 | 현재 릴리스 후보 |
+| `0.3.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
+| `1.0.0` | 팀 rollout 기준, license와 운영 지표 충족 | 예정 |
+
+## Project Version Lock
+
+실제 프로젝트에 설치할 때 `.engineering/team/INSTALLATION.yml`에 다음 정보를 기록한다.
+
+```yaml
+harness_version: 0.3.0-rc.1
+source_repository: team-engineering-harness
+source_revision: <git-commit-or-local-snapshot>
+installed_at: <iso-8601-timestamp>
+```
+
+설치 스크립트가 version, 원본 revision과 UTC 설치 시각을 자동으로 작성한다.
+
+프로젝트의 `.engineering/team/`을 직접 수정하면 중앙 version과 drift한 것으로 간주한다. 프로젝트 고유 규칙과 누적 기록은 `.engineering/project/`에 둔다.
+
+## Update Ownership
+
+| 영역 | update 동작 |
+|---|---|
+| `.engineering/team/` | 중앙 release snapshot으로 교체 |
+| `.engineering/project/` | 보존 |
+| `TROUBLESHOOTING.md` | 보존 |
+| `DEVELOPMENT-LOG.md` | 보존 |
+| `.engineering/plans/` | 보존 |
+| `.engineering/llm-wiki/` | 보존 |
+| root `AGENTS.md`, `CLAUDE.md` | 기본 보존, `--refresh-adapters`에서만 backup 후 교체 |
+
+## Release Gate
+
+정식 버전으로 승격하려면 최소한 다음을 확인한다.
+
+- 필수 문서, script와 directory가 모두 존재한다.
+- Markdown code fence와 내부 상대 링크가 유효하다.
+- 중복되거나 충돌하는 canonical 규칙이 없다.
+- adapter가 100줄 이하이고 전체 표준을 복제하지 않는다.
+- S0/S1/S2 task가 올바른 문서로 routing된다.
+- qualifying failure와 completed change가 각각 올바른 기록으로 routing된다.
+- 결정론적 검증이 의미론적 리뷰보다 먼저 실행된다.
+- 설치와 업데이트가 project, troubleshooting, development history, plans와 Wiki를 보존한다.
+- installed team snapshot의 version과 drift를 검사할 수 있다.
+- CI에서 lint와 회귀 테스트가 실행된다.
+- 실제 제품 pilot에서 발견한 위험과 migration을 release note에 반영한다.
+
+## RC Verification Evidence
+
+`0.3.0-rc.1`에서 실제로 확인한 항목:
+
+- 53개 Markdown의 code fence 균형과 내부 상대 링크
+- `AGENTS.template.md` 73줄로 100줄 상한 충족
+- Bash install/update/test script 구문 검사
+- 중앙 Harness lint 통과
+- 임시 `frontend/` + `backend/` 프로젝트 자동 설치
+- 설치 version, timestamp와 source revision manifest 생성
+- unresolved project placeholder의 strict lint 실패와 초기화용 허용 모드
+- update 뒤 project canonical docs 보존
+- update 뒤 troubleshooting과 development history 보존
+- update 뒤 plan, Wiki와 root adapter 보존
+- 중앙 `.engineering/team/` drift 제거와 snapshot 교체
+- 두 번째 install의 안전한 거부
+- 명시적 adapter refresh의 timestamp backup
+- 설치 프로젝트 strict lint 통과
+- GitHub Actions에서 lint와 전체 회귀 테스트 실행하도록 구성
+
+검증 명령:
+
+```bash
+./scripts/lint-harness
+./tests/test-harness.sh
+```
+
+이 evidence는 자동 설치 구조와 프로젝트 소유 데이터 보존을 임시 저장소에서 증명한다. 실제 제품 코드에서의 troubleshooting trigger 정확도, development log의 장기 검색성, context 사용량과 팀 운영 효과는 pilot에서 추가로 검증해야 한다.

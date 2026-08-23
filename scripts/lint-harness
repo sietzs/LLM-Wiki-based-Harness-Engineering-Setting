@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Structural checks for the central Harness and installed project snapshots."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote
+
+HARNESS_ROOT = Path(__file__).resolve().parent.parent
+VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$", re.MULTILINE)
+LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
+PLACEHOLDER_PATTERN = re.compile(r"{{[^{}]+}}")
+
+
+class Lint:
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+
+    def error(self, message: str) -> None:
+        self.errors.append(message)
+
+    def warning(self, message: str) -> None:
+        self.warnings.append(message)
+
+
+def read_text(path: Path, lint: Lint) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        lint.error(f"cannot read {path}: {exc}")
+        return ""
+
+
+def required_paths(root: Path, relative_paths: list[str], lint: Lint) -> None:
+    for relative in relative_paths:
+        if not (root / relative).exists():
+            lint.error(f"missing required path: {relative}")
+
+
+def markdown_files(root: Path) -> list[Path]:
+    return sorted(path for path in root.rglob("*.md") if path.is_file())
+
+
+def check_fences(path: Path, text: str, lint: Lint) -> None:
+    opened: tuple[str, int, int] | None = None
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        match = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if not match:
+            continue
+        marker = match.group(1)
+        current = (marker[0], len(marker), line_number)
+        if opened is None:
+            opened = current
+        elif current[0] == opened[0] and current[1] >= opened[1]:
+            opened = None
+    if opened is not None:
+        lint.error(f"unclosed Markdown fence: {path}:{opened[2]}")
+
+
+def link_target(source: Path, raw_target: str, central: bool) -> Path | None:
+    target = raw_target.strip()
+    if target.startswith("<") and ">" in target:
+        target = target[1 : target.index(">")]
+    else:
+        target = target.split(maxsplit=1)[0]
+    if not target or target.startswith(("#", "http://", "https://", "mailto:")):
+        return None
+    if "{{" in target:
+        return None
+    target = unquote(target.split("#", 1)[0])
+
+    if central and source.parent == HARNESS_ROOT / "templates/project":
+        if target.startswith("../team/"):
+            return HARNESS_ROOT / target.removeprefix("../team/")
+        if target.startswith("./") and target.endswith(".md"):
+            name = Path(target).name
+            candidate = source.parent / name.replace(".md", ".template.md")
+            if candidate.exists():
+                return candidate
+    return (source.parent / target).resolve()
+
+
+def check_markdown(root: Path, files: list[Path], lint: Lint, central: bool) -> None:
+    for path in files:
+        text = read_text(path, lint)
+        check_fences(path, text, lint)
+        for raw_target in LINK_PATTERN.findall(text):
+            resolved = link_target(path, raw_target, central)
+            if resolved is not None and not resolved.exists():
+                try:
+                    shown = path.relative_to(root)
+                except ValueError:
+                    shown = path
+                lint.error(f"broken relative link in {shown}: {raw_target}")
+
+
+def version_from_file(path: Path, lint: Lint) -> str:
+    match = VERSION_PATTERN.search(read_text(path, lint))
+    if not match:
+        lint.error(f"could not find a semantic version in {path}")
+        return ""
+    return match.group(0)
+
+
+def manifest_value(path: Path, key: str, lint: Lint) -> str:
+    pattern = re.compile(rf"^{re.escape(key)}:\s*(.+?)\s*$", re.MULTILINE)
+    match = pattern.search(read_text(path, lint))
+    if not match:
+        lint.error(f"missing {key} in {path}")
+        return ""
+    return match.group(1).strip('"\'')
+
+
+def digest(path: Path) -> str:
+    hasher = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(65536), b""):
+            hasher.update(block)
+    return hasher.hexdigest()
+
+
+def check_managed_snapshot(project: Path, lint: Lint) -> None:
+    team = project / ".engineering/team"
+    mappings: list[tuple[Path, Path]] = [(HARNESS_ROOT / "VERSION.md", team / "VERSION.md")]
+    for directory in ("core", "standards", "playbooks", "verification", "review", "maintenance", "adapters"):
+        source_root = HARNESS_ROOT / directory
+        for source in source_root.rglob("*"):
+            if source.is_file():
+                mappings.append((source, team / directory / source.relative_to(source_root)))
+
+    expected = {target.relative_to(team) for _, target in mappings}
+    actual = {
+        path.relative_to(team)
+        for path in team.rglob("*")
+        if path.is_file() and path.name != "INSTALLATION.yml"
+    }
+    for extra in sorted(actual - expected):
+        lint.error(f"unmanaged file in .engineering/team: {extra}")
+    for source, target in mappings:
+        if not target.is_file():
+            lint.error(f"missing managed file: {target.relative_to(project)}")
+        elif digest(source) != digest(target):
+            lint.error(f"managed file drift: {target.relative_to(project)}")
+
+
+def lint_central(lint: Lint) -> None:
+    required_paths(
+        HARNESS_ROOT,
+        [
+            "README.md",
+            "VERSION.md",
+            "SOURCES.md",
+            "adapters/AGENTS.template.md",
+            "adapters/CLAUDE.template.md",
+            "core/HARNESS.md",
+            "core/TROUBLESHOOTING.md",
+            "core/DEVELOPMENT-LOGGING.md",
+            "verification/VERIFICATION.md",
+            "review/ENGINEERING-REVIEW.md",
+            "templates/project/TROUBLESHOOTING.template.md",
+            "templates/project/DEVELOPMENT-LOG.template.md",
+            "templates/plans/EXEC-PLAN.template.md",
+            "templates/llm-wiki/SCHEMA.md",
+            "scripts/install",
+            "scripts/update",
+            "scripts/lint-harness",
+            "tests/test-harness.sh",
+            ".github/workflows/harness-ci.yml",
+        ],
+        lint,
+    )
+    files = markdown_files(HARNESS_ROOT)
+    check_markdown(HARNESS_ROOT, files, lint, central=True)
+
+    version = version_from_file(HARNESS_ROOT / "VERSION.md", lint)
+    readme = read_text(HARNESS_ROOT / "README.md", lint)
+    if version and version not in readme:
+        lint.error(f"README.md does not mention current version {version}")
+    if readme.count("<details") != readme.count("</details>"):
+        lint.error("README.md has unbalanced <details> blocks")
+
+    adapter = HARNESS_ROOT / "adapters/AGENTS.template.md"
+    adapter_text = read_text(adapter, lint)
+    adapter_lines = len(adapter_text.splitlines())
+    if adapter_lines > 100:
+        lint.error(f"AGENTS.template.md exceeds 100 lines ({adapter_lines})")
+    for phrase in ("Automatic troubleshooting", "Deterministic Verify", "Semantic Review"):
+        if phrase.lower() not in adapter_text.lower():
+            lint.error(f"AGENTS.template.md is missing required routing phrase: {phrase}")
+
+    for relative in ("scripts/install", "scripts/update", "scripts/lint-harness", "tests/test-harness.sh"):
+        path = HARNESS_ROOT / relative
+        if path.exists() and not os.access(path, os.X_OK):
+            lint.error(f"not executable: {relative}")
+
+
+def lint_project(project: Path, allow_placeholders: bool, lint: Lint) -> None:
+    required_paths(
+        project,
+        [
+            "AGENTS.md",
+            ".engineering/team/INSTALLATION.yml",
+            ".engineering/team/VERSION.md",
+            ".engineering/team/core/HARNESS.md",
+            ".engineering/team/core/TROUBLESHOOTING.md",
+            ".engineering/team/core/DEVELOPMENT-LOGGING.md",
+            ".engineering/team/verification/VERIFICATION.md",
+            ".engineering/team/review/ENGINEERING-REVIEW.md",
+            ".engineering/project/STACK.md",
+            ".engineering/project/ARCHITECTURE.md",
+            ".engineering/project/CONVENTIONS.md",
+            ".engineering/project/COMMANDS.md",
+            ".engineering/project/CONSTRAINTS.md",
+            ".engineering/project/TROUBLESHOOTING.md",
+            ".engineering/project/DEVELOPMENT-LOG.md",
+            ".engineering/plans/EXEC-PLAN.template.md",
+            ".engineering/plans/TECH-DEBT.md",
+            ".engineering/llm-wiki/SCHEMA.md",
+        ],
+        lint,
+    )
+
+    files = markdown_files(project / ".engineering")
+    for adapter_name in ("AGENTS.md", "CLAUDE.md"):
+        adapter = project / adapter_name
+        if adapter.is_file():
+            files.append(adapter)
+    check_markdown(project, sorted(set(files)), lint, central=False)
+
+    manifest = project / ".engineering/team/INSTALLATION.yml"
+    installed_version = manifest_value(manifest, "harness_version", lint) if manifest.exists() else ""
+    file_version = version_from_file(project / ".engineering/team/VERSION.md", lint)
+    central_version = version_from_file(HARNESS_ROOT / "VERSION.md", lint)
+    if installed_version and file_version and installed_version != file_version:
+        lint.error(f"manifest version {installed_version} does not match VERSION.md {file_version}")
+    if installed_version and central_version and installed_version != central_version:
+        lint.error(f"installed version {installed_version} differs from available version {central_version}; run scripts/update")
+
+    agents = read_text(project / "AGENTS.md", lint)
+    if ".engineering/team/core/HARNESS.md" not in agents:
+        lint.error("root AGENTS.md does not route to .engineering/team/core/HARNESS.md")
+    version_line = re.search(r"Harness version:\s*`([^`]+)`", agents, re.IGNORECASE)
+    if version_line and installed_version and version_line.group(1) != installed_version:
+        lint.error("root AGENTS.md version does not match INSTALLATION.yml")
+
+    if not allow_placeholders:
+        placeholder_files = [project / "AGENTS.md"] + markdown_files(project / ".engineering/project")
+        for path in placeholder_files:
+            text = read_text(path, lint)
+            match = PLACEHOLDER_PATTERN.search(text)
+            if match:
+                lint.error(f"unresolved placeholder in {path.relative_to(project)}: {match.group(0)}")
+
+    if installed_version and central_version and installed_version == central_version:
+        check_managed_snapshot(project, lint)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, help="lint an installed project instead of the central Harness")
+    parser.add_argument(
+        "--allow-placeholders",
+        action="store_true",
+        help="allow unfilled project templates during initial setup",
+    )
+    args = parser.parse_args()
+    lint = Lint()
+
+    if args.project:
+        project = args.project.expanduser().resolve()
+        if not project.is_dir():
+            print(f"lint-harness: project directory does not exist: {project}", file=sys.stderr)
+            return 2
+        lint_project(project, args.allow_placeholders, lint)
+        label = str(project)
+    else:
+        if args.allow_placeholders:
+            parser.error("--allow-placeholders requires --project")
+        lint_central(lint)
+        label = str(HARNESS_ROOT)
+
+    for warning in lint.warnings:
+        print(f"WARNING: {warning}")
+    for error in lint.errors:
+        print(f"ERROR: {error}", file=sys.stderr)
+    if lint.errors:
+        print(f"lint-harness: FAILED ({len(lint.errors)} error(s))", file=sys.stderr)
+        return 1
+    print(f"lint-harness: PASS ({label})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

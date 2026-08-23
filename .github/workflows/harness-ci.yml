@@ -1,0 +1,27 @@
+name: Harness CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check shell syntax
+        run: |
+          bash -n scripts/install
+          bash -n scripts/update
+          bash -n tests/test-harness.sh
+      - name: Lint Harness
+        run: ./scripts/lint-harness
+      - name: Test install and update
+        run: ./tests/test-harness.sh
+
