@@ -48,8 +48,9 @@ script를 실행할 수 없는 환경에서만 다음 순서를 수동으로 적
 
 | 대상 | 소유자 | 업데이트 규칙 |
 |---|---|---|
-| root `AGENTS.md`의 공통 adapter 부분 | 중앙 template | release update 시 review 후 갱신 |
-| root `CLAUDE.md` 공통 부분 | 중앙 template | tool compatibility에 따라 갱신 |
+| root `AGENTS.md` 전체 | 중앙 template | update가 교체 (변경 시 timestamp backup) |
+| root `CLAUDE.md` 전체 | 중앙 template | update가 교체 (변경 시 timestamp backup) |
+| `.engineering/project/AGENT-NOTES.md` | 프로젝트 | 프로젝트 커스텀 규칙; update가 덮어쓰지 않음 |
 | `.engineering/team/` | 중앙 Harness snapshot | 프로젝트에서 직접 수정 금지 |
 | `.engineering/project/` | 프로젝트 | 중앙 update가 덮어쓰지 않음 |
 | `.engineering/project/TROUBLESHOOTING.md` | 프로젝트 agent/팀 | qualifying failure에서 자동 append/update, 중앙 update가 덮어쓰지 않음 |

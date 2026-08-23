@@ -3,7 +3,7 @@
 ## Current Version
 
 ```text
-0.5.0-rc.1
+0.6.0-rc.1
 ```
 
 상태: **Automation release candidate**  
@@ -60,7 +60,8 @@
 | `0.2.0-rc.2` | automatic troubleshooting capture와 누적 template | 완료 |
 | `0.3.0-rc.1` | install/update/lint, CI, development history, 보존 회귀 테스트 | 완료 |
 | `0.4.0-rc.1` | review 적용 여부와 참조 문서의 명시적 기록 (`refs`) | 완료 |
-| `0.5.0-rc.1` | refs/risk 기계 검사 lint, playbook 산출물 게이트, 사용 예시 문서 | 현재 릴리스 후보 |
+| `0.5.0-rc.1` | refs/risk 기계 검사 lint, playbook 산출물 게이트, 사용 예시 문서 | 완료 |
+| `0.6.0-rc.1` | adapter 중앙 소유 전환: update가 기본 교체, 프로젝트 커스텀 규칙은 `AGENT-NOTES.md`로 분리 | 현재 릴리스 후보 |
 | `0.3.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
 | `1.0.0` | 팀 rollout 기준, license와 운영 지표 충족 | 예정 |
 
@@ -69,7 +70,7 @@
 실제 프로젝트에 설치할 때 `.engineering/team/INSTALLATION.yml`에 다음 정보를 기록한다.
 
 ```yaml
-harness_version: 0.5.0-rc.1
+harness_version: 0.6.0-rc.1
 source_repository: team-engineering-harness
 source_revision: <git-commit-or-local-snapshot>
 installed_at: <iso-8601-timestamp>
@@ -108,6 +109,16 @@ installed_at: <iso-8601-timestamp>
 - 실제 제품 pilot에서 발견한 위험과 migration을 release note에 반영한다.
 
 ## RC Verification Evidence
+
+`0.6.0-rc.1`에서 추가로 확인한 항목:
+
+- update가 root adapter를 기본 교체하고 내용 동일 시 backup을 만들지 않음
+- `--keep-adapters`의 보존 + version marker 동기화
+- 다음 기본 update가 커스텀된 adapter를 backup 후 회수함
+- update가 누락된 신규 project template(`AGENT-NOTES.md`)을 추가함
+- `AGENT-NOTES.md`가 update 전후로 보존됨
+
+**주의: update의 adapter 기본 동작이 보존→교체로 바뀌었다.** adapter에 직접 쓴 프로젝트 규칙이 있다면 update 전에 `AGENT-NOTES.md`로 옮긴다. backup은 항상 남는다.
 
 `0.5.0-rc.1`에서 추가로 확인한 항목:
 

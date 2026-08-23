@@ -2,7 +2,7 @@
 
 > 프로젝트 규칙, 검증 절차, 개발 이력을 AI 코딩 작업에 연결하는 문서 기반 운영 도구
 >
-> 현재 버전: `0.5.0-rc.1` · 지원 환경: macOS/Linux, Bash, Python 3 (Windows는 Git Bash 또는 WSL)
+> 현재 버전: `0.6.0-rc.1` · 지원 환경: macOS/Linux, Bash, Python 3 (Windows는 Git Bash 또는 WSL)
 
 AI와 함께 개발할 때 가장 자주 반복되는 일은 프로젝트 설명입니다. 구조와 명령, 지켜야 할 선을 매번 다시 말하지 않아도 되게 만드는 것—Team Engineering Harness는 그 설명을 저장소 안에 고정해 둡니다.
 
@@ -89,6 +89,26 @@ rg -n '^refs:' .engineering/project/DEVELOPMENT-LOG.md
 ```
 
 `refs` 기호의 뜻: 대문자 = 팀 공통 규칙(`E` = engineering review), 소문자 = 프로젝트 문서(`c` = COMMANDS). 접미사 `+` 적용 / `?` 확인했으나 해당 없음 / `!` 필요했으나 못 함. S1 이상인데 `E+`가 없으면 lint가 error를 낸다.
+
+### 팀원이 최신 규칙을 받는 법
+
+```bash
+cd ~/harness && git pull                      # 1. 본사 개정판 받기
+~/harness/scripts/update --project ~/my-project   # 2. 프로젝트에 반영
+```
+
+이 두 명령이면 공통 규칙(`team/` + root adapter)이 전부 최신으로 맞춰지고, 프로젝트의 기록·메모(`AGENT-NOTES.md` 포함)는 그대로 보존됩니다.
+
+### 프로젝트만의 커스텀 규칙
+
+공통 규칙에 없는, 이 프로젝트에서만 AI가 지킬 규칙은 `.engineering/project/AGENT-NOTES.md`에 씁니다.
+
+```markdown
+- 배포 전 반드시 ./scripts/preflight를 실행한다
+- legacy/ 폴더는 리팩터링하지 않는다 (2026-09 폐기 예정)
+```
+
+root `AGENTS.md`/`CLAUDE.md`는 update가 교체하는 중앙 소유 파일이므로 직접 수정하지 않습니다.
 
 ### 의도적으로 다루지 않는 것
 
@@ -435,26 +455,28 @@ frontend와 backend에 서로 다른 규칙이 필요하면 `.engineering/projec
 ./scripts/update --project "/absolute/path/to/my-project"
 ```
 
-기본 update는 `.engineering/team/`만 새 snapshot으로 교체합니다. `AGENTS.md`에 생성된 Harness version marker가 있으면 새 version으로 동기화하고, 그 외의 adapter 내용은 보존합니다.
+이 명령 하나로 중앙 관리 영역이 전부 최신화됩니다.
+
+- `.engineering/team/` → 새 snapshot으로 교체
+- root `AGENTS.md`, `CLAUDE.md` → 새 template으로 교체 (내용이 바뀐 경우에만, 기존 파일은 timestamp backup으로 보존)
+- 새 version에 추가된 project template이 설치본에 없으면 생성
+
+**root adapter는 중앙 소유입니다.** 프로젝트에서 `AGENTS.md`나 `CLAUDE.md`를 직접 수정하면 다음 update에서 교체됩니다(backup은 남습니다). 프로젝트 고유의 AI 지침은 `.engineering/project/AGENT-NOTES.md`에 씁니다 — 이 파일은 update가 절대 건드리지 않고, `AGENTS.md`가 이 파일을 가리키므로 Codex든 Claude Code든 항상 함께 읽습니다.
 
 다음 영역은 중앙 update가 덮어쓰지 않습니다.
 
-- `.engineering/project/`
-- `.engineering/project/TROUBLESHOOTING.md`
-- `.engineering/project/DEVELOPMENT-LOG.md`
+- `.engineering/project/` 전체 (`AGENT-NOTES.md` 포함)
+- `.engineering/project/TROUBLESHOOTING.md`, `DEVELOPMENT-LOG.md`
 - `.engineering/plans/`
 - `.engineering/llm-wiki/`
-- 프로젝트가 작성한 root adapter 내용
 
-root adapter 자체를 새 template으로 교체할 때만 명시적으로 다음 옵션을 사용합니다.
+adapter 교체를 이번 한 번 미루고 싶을 때만 다음 옵션을 사용합니다. 이 경우 version marker만 동기화됩니다.
 
 ```bash
 ./scripts/update \
   --project "/absolute/path/to/my-project" \
-  --refresh-adapters
+  --keep-adapters
 ```
-
-이 경우 교체 전 `AGENTS.md`와 `CLAUDE.md`는 timestamp backup으로 남습니다.
 
 ## 검사와 CI
 
@@ -491,7 +513,7 @@ GitHub Actions에서는 중앙 lint와 전체 회귀 테스트를 함께 실행�
 
 ## 현재 상태와 한계
 
-`0.5.0-rc.1`은 자동 install, update, lint, CI, 임시 프로젝트 회귀 테스트에 더해 적용한 review와 참조 문서를 `refs` 기호로 기록하게 하고 그 형식과 리뷰 누락을 lint가 기계 검사하는 release candidate입니다.
+`0.6.0-rc.1`은 자동 install, update, lint, CI, 임시 프로젝트 회귀 테스트에 더해 root adapter를 중앙 소유로 전환해 update만으로 공통 규칙이 전파되게 하고, 적용한 review와 참조 문서를 `refs` 기호로 기록하게 하고 그 형식과 리뷰 누락을 lint가 기계 검사하는 release candidate입니다.
 
 완료된 범위:
 
