@@ -3,11 +3,11 @@
 ## Current Version
 
 ```text
-0.3.0-rc.1
+0.4.0-rc.1
 ```
 
 상태: **Automation release candidate**  
-기준일: **2026-08-20**
+기준일: **2026-08-23**
 
 이 버전은 문서·template 중심의 Harness에 자동 설치, 안전한 업데이트, 구조 검사, CI와 임시 프로젝트 회귀 테스트를 연결한 릴리스 후보다. qualifying troubleshooting뿐 아니라 완료된 개발·리팩터링의 날짜와 project version, 목적과 검증 결과를 별도 Markdown 이력으로 누적한다.
 
@@ -22,6 +22,7 @@
 - 완료된 개발·리팩터링의 automatic development history
 - 육하원칙 요약과 상세 evidence를 함께 쓰는 troubleshooting template
 - 날짜, project version, behavior 영향과 verification을 쓰는 development log template
+- 실제 적용한 review와 참조 문서를 기록하는 `applied_references` 계약
 - Project Canonical Docs, ExecPlan과 Tech Debt template
 - Raw Sources + Wiki + Schema 구조와 Ingest/Query/Lint 계약
 - Codex, Claude Code 및 기타 agent adapter template
@@ -57,7 +58,8 @@
 | `0.1.0` | Core, standards, playbooks, verification/review | 완료 |
 | `0.2.0-rc.1` | Knowledge Promotion, LLM Wiki, maintenance, adapters, 수동 설치 검증 | 완료 |
 | `0.2.0-rc.2` | automatic troubleshooting capture와 누적 template | 완료 |
-| `0.3.0-rc.1` | install/update/lint, CI, development history, 보존 회귀 테스트 | 현재 릴리스 후보 |
+| `0.3.0-rc.1` | install/update/lint, CI, development history, 보존 회귀 테스트 | 완료 |
+| `0.4.0-rc.1` | review 적용 여부와 참조 문서의 명시적 기록 (`applied_references`) | 현재 릴리스 후보 |
 | `0.3.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
 | `1.0.0` | 팀 rollout 기준, license와 운영 지표 충족 | 예정 |
 
@@ -66,7 +68,7 @@
 실제 프로젝트에 설치할 때 `.engineering/team/INSTALLATION.yml`에 다음 정보를 기록한다.
 
 ```yaml
-harness_version: 0.3.0-rc.1
+harness_version: 0.4.0-rc.1
 source_repository: team-engineering-harness
 source_revision: <git-commit-or-local-snapshot>
 installed_at: <iso-8601-timestamp>
@@ -106,7 +108,14 @@ installed_at: <iso-8601-timestamp>
 
 ## RC Verification Evidence
 
-`0.3.0-rc.1`에서 실제로 확인한 항목:
+`0.4.0-rc.1`에서 추가로 확인한 항목:
+
+- 실제 프로젝트(fe/be 단일 저장소) pilot에서 development history와 ExecPlan, Tech Debt가 자동 기록됨
+- 같은 pilot에서 S2 작업의 engineering review가 기록되지 않는 공백을 발견해 완료 조건에 반영
+- adapter 73줄로 100줄 상한 유지
+- 중앙 lint와 전체 회귀 테스트 통과
+
+`0.3.0-rc.1`에서 확인한 항목:
 
 - 53개 Markdown의 code fence 균형과 내부 상대 링크
 - `AGENTS.template.md` 73줄로 100줄 상한 충족

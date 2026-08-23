@@ -2,7 +2,7 @@
 
 > 프로젝트 규칙, 검증 절차, 개발 이력을 AI 코딩 작업에 연결하는 문서 기반 운영 도구
 >
-> 현재 버전: `0.3.0-rc.1` · 지원 환경: macOS/Linux, Bash, Python 3
+> 현재 버전: `0.4.0-rc.1` · 지원 환경: macOS/Linux, Bash, Python 3 (Windows는 Git Bash 또는 WSL)
 
 AI와 함께 개발할 때 가장 자주 반복되는 일은 프로젝트 설명입니다. 구조와 명령, 지켜야 할 선을 매번 다시 말하지 않아도 되게 만드는 것—Team Engineering Harness는 그 설명을 저장소 안에 고정해 둡니다.
 
@@ -405,7 +405,7 @@ GitHub Actions에서는 중앙 lint와 전체 회귀 테스트를 함께 실행�
 
 ## 현재 상태와 한계
 
-`0.3.0-rc.1`은 자동 install, update, lint, CI와 임시 프로젝트 회귀 테스트를 포함한 release candidate입니다.
+`0.4.0-rc.1`은 자동 install, update, lint, CI, 임시 프로젝트 회귀 테스트에 더해 적용한 review와 참조 문서를 명시적으로 기록하게 만든 release candidate입니다.
 
 완료된 범위:
 
@@ -416,6 +416,7 @@ GitHub Actions에서는 중앙 lint와 전체 회귀 테스트를 함께 실행�
 - Codex·Claude Code adapter
 - install, update, lint script
 - 프로젝트 소유 문서 보존 테스트와 GitHub Actions
+- 적용한 review와 참조 문서의 기록 계약 (`applied_references`)
 
 아직 검증하지 않은 범위:
 

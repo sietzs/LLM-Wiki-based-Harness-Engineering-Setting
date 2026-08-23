@@ -60,13 +60,13 @@ Before declaring completion:
 1. Run the risk-appropriate commands from `.engineering/project/COMMANDS.md`.
 2. Resolve unexplained deterministic failures before semantic review.
 3. Self-review the full diff and every meaningful changed line.
-4. Apply risk-appropriate review: compact self-review for S0; Self Review plus Engineering Review for S1/S2. Resolve all blockers.
+4. Apply risk-appropriate review: compact self-review for S0; Self Review plus Engineering Review for S1/S2; add architecture review for S2. Resolve all blockers.
 5. Re-run affected verification after feedback changes.
 6. Update canonical docs when current rules, commands, architecture, or constraints changed.
 7. If a troubleshooting trigger occurred, update its 5W1H summary, evidence, status, verification, and prevention before completion.
-8. If a qualifying change completed, append or update `.engineering/project/DEVELOPMENT-LOG.md` with date, project version, purpose, and verification.
+8. If a qualifying change completed, append or update `.engineering/project/DEVELOPMENT-LOG.md` with date, project version, purpose, verification, and a one-line `refs:` symbol string for the documents actually opened. Never list a document that was not opened.
 9. Promote only durable, source-backed knowledge; otherwise do not update the Wiki.
-10. Report what changed, exact verification run, development/troubleshooting IDs or non-trigger reasons, unrun checks, risks, and follow-ups.
+10. Report what changed, exact verification run, which reviews were applied, development/troubleshooting IDs or non-trigger reasons, unrun checks, risks, and follow-ups.
 
 ## Escalate
 
