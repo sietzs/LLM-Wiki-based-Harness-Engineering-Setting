@@ -88,7 +88,11 @@ rg -n '^refs:' .engineering/project/DEVELOPMENT-LOG.md
 ~/harness/scripts/lint-harness --project ~/my-project
 ```
 
-`refs` 기호의 뜻: 대문자 = 팀 공통 규칙(`E` = engineering review), 소문자 = 프로젝트 문서(`c` = COMMANDS). 접미사 `+` 적용 / `?` 확인했으나 해당 없음 / `!` 필요했으나 못 함. S1 이상인데 `E+`가 없으면 lint가 error를 낸다.
+`refs` 기호의 뜻: 대문자 = 팀 공통 규칙(`E` = engineering review), 소문자 = 프로젝트 문서(`c` = COMMANDS). 접미사 `+` 적용 / `?` 확인했으나 해당 없음 / `!` 필요했으나 못 함.
+
+S1 이상의 리뷰는 [Google Engineering Practices 기반 Engineering Review](./review/ENGINEERING-REVIEW.md)를 열어 4.1 Design부터 4.10 Broader Context까지 순서대로 적용합니다. 단순·국소 변경(S0)은 compact self-review만 하므로 리뷰 문서를 읽지 않고, 비용은 작업당 1회 약 2천 토큰입니다.
+
+새 항목은 `risk:` 필드가 필수이며, `risk: S1|S2`인데 `refs`에 `E+`가 없으면 lint가 error를 냅니다. risk 필드를 빼먹는 것도 error입니다 — 리뷰 검사를 우회할 수 없습니다.
 
 ### 팀원이 최신 규칙을 받는 법
 
@@ -524,7 +528,7 @@ GitHub Actions에서는 중앙 lint와 전체 회귀 테스트를 함께 실행�
 - Codex·Claude Code adapter
 - install, update, lint script
 - 프로젝트 소유 문서 보존 테스트와 GitHub Actions
-- 적용한 review와 참조 문서의 기록 계약 (`applied_references`)
+- 적용한 review와 참조 문서의 기록 계약 (`refs` 기호 줄 + `risk` 필드, lint 기계 검사)
 
 아직 검증하지 않은 범위:
 

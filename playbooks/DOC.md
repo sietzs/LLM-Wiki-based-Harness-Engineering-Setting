@@ -69,7 +69,8 @@ Troubleshooting 기록은 `.engineering/team/core/TROUBLESHOOTING.md`의 trigger
 - 링크, metadata와 index/log가 필요한 범위에서 갱신되었다.
 - example/command의 검증 상태를 사실대로 표시했다.
 - 민감 정보와 머신 고유 절대경로를 배포 문서에 넣지 않았다.
-- `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남겼다. S1 이상이면 engineering review 결과가 검증 표에 있고 `refs`에 `E+`가 있다.
+- S1 이상이면 [../review/ENGINEERING-REVIEW.md](../review/ENGINEERING-REVIEW.md)(Google Engineering Practices 기반)를 열어 4.1 Design부터 4.10 Broader Context까지 순서대로 리뷰하고, 결과 행을 검증 표에 남긴다.
+- `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남긴다. S1 이상인데 `refs`에 `E+`가 없으면 lint가 error를 낸다.
 
 ## 6. Output Summary
 

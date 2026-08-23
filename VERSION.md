@@ -22,7 +22,7 @@
 - 완료된 개발·리팩터링의 automatic development history
 - 육하원칙 요약과 상세 evidence를 함께 쓰는 troubleshooting template
 - 날짜, project version, behavior 영향과 verification을 쓰는 development log template
-- 실제 적용한 review와 참조 문서를 기록하는 `applied_references` 계약
+- 실제 적용한 review와 참조 문서를 기록하는 `refs` 기호 줄과 `risk` 필드 계약
 - Project Canonical Docs, ExecPlan과 Tech Debt template
 - Raw Sources + Wiki + Schema 구조와 Ingest/Query/Lint 계약
 - Codex, Claude Code 및 기타 agent adapter template
@@ -61,8 +61,8 @@
 | `0.3.0-rc.1` | install/update/lint, CI, development history, 보존 회귀 테스트 | 완료 |
 | `0.4.0-rc.1` | review 적용 여부와 참조 문서의 명시적 기록 (`refs`) | 완료 |
 | `0.5.0-rc.1` | refs/risk 기계 검사 lint, playbook 산출물 게이트, 사용 예시 문서 | 완료 |
-| `0.6.0-rc.1` | adapter 중앙 소유 전환: update가 기본 교체, 프로젝트 커스텀 규칙은 `AGENT-NOTES.md`로 분리 | 현재 릴리스 후보 |
-| `0.3.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
+| `0.6.0-rc.1` | adapter 중앙 소유 전환(`AGENT-NOTES.md` 분리), Google Engineering Practices 리뷰의 명시적 참조 강제, plan lifecycle 검사 | 현재 릴리스 후보 |
+| `0.6.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
 | `1.0.0` | 팀 rollout 기준, license와 운영 지표 충족 | 예정 |
 
 ## Project Version Lock
@@ -90,7 +90,8 @@ installed_at: <iso-8601-timestamp>
 | `DEVELOPMENT-LOG.md` | 보존 |
 | `.engineering/plans/` | 보존 |
 | `.engineering/llm-wiki/` | 보존 |
-| root `AGENTS.md`, `CLAUDE.md` | 기본 보존, `--refresh-adapters`에서만 backup 후 교체 |
+| root `AGENTS.md`, `CLAUDE.md` | 중앙 template으로 교체 (내용 변경 시 timestamp backup; `--keep-adapters`로 이번 한 번 보류) |
+| `.engineering/project/AGENT-NOTES.md` | 보존 (없으면 template 추가) |
 
 ## Release Gate
 
@@ -111,6 +112,9 @@ installed_at: <iso-8601-timestamp>
 ## RC Verification Evidence
 
 `0.6.0-rc.1`에서 추가로 확인한 항목:
+
+- 실제 pilot에서 S2 작업 2건 연속으로 engineering review가 기록되지 않은 것을 근거로, playbook 6종·adapter·리뷰 문서 자체에 Google Engineering Practices 참조를 명시
+- 완료된 plan이 `plans/active/`에 남아 있으면 lint가 경고
 
 - update가 root adapter를 기본 교체하고 내용 동일 시 backup을 만들지 않음
 - `--keep-adapters`의 보존 + version marker 동기화
