@@ -120,7 +120,7 @@ metadata의 `refs`는 이번 작업에서 **실제로 연 문서**를 한 줄 �
 
 읽지 않은 문서는 아예 쓰지 않는다. S1 이상에서 `E+`가 없으면 완료로 보고하지 않는다.
 
-`refs`와 `risk`는 `scripts/lint-harness`가 기계 검사한다: 기호 문법 위반은 error, `risk: S1|S2`인데 `E+`가 없으면 error다.
+`refs`와 `risk`는 `scripts/lint-harness`가 기계 검사한다: 기호 문법 위반은 error, `risk: S1|S2`인데 `E+`가 없으면 error, 새 항목(2026-08-24 이후 ID)에 `risk` 필드가 없어도 error다.
 
 이 한 줄로 Harness의 어떤 규칙이 실제 작동하고 어떤 규칙이 무시되는지 확인한다.
 

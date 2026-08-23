@@ -126,6 +126,7 @@ def digest(path: Path) -> str:
 
 
 DEV_ENTRY_PATTERN = re.compile(r"^## \[(DEV-\d{8}-\d{3})\]", re.MULTILINE)
+RISK_REQUIRED_SINCE = "20260824"
 REFS_TOKEN_PATTERN = re.compile(r"^(PB:[A-Z-]+|[RKVSEAFWP]|[savcntdpb])([+?!])$")
 
 
@@ -156,7 +157,12 @@ def check_development_refs(project: Path, lint: Lint) -> None:
             )
             continue
         if risk_line is None:
-            lint.warning(f"{entry_id} has no risk field; add risk: S0|S1|S2 for new entries")
+            # 0.6.0 도입일 이후의 새 항목은 risk 없이 E+ 검사를 우회할 수 없다.
+            entry_date = entry_id[4:12]
+            if entry_date >= RISK_REQUIRED_SINCE:
+                lint.error(f"{entry_id} has no risk field; risk: S0|S1|S2 is required for entries since {RISK_REQUIRED_SINCE}")
+            else:
+                lint.warning(f"{entry_id} has no risk field; add risk: S0|S1|S2 for new entries")
         elif risk_line.group(1) in ("S1", "S2") and "E+" not in tokens:
             lint.error(f"{entry_id} is {risk_line.group(1)} but refs has no E+ (engineering review not applied)")
 

@@ -68,7 +68,8 @@
 - public/config/operational 변화가 문서화되었다.
 - deterministic checks와 semantic review가 완료되었다.
 - 미지원 또는 후속 범위가 명확하다.
-- `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남겼다. S1 이상이면 engineering review 결과가 검증 표에 있고 `refs`에 `E+`가 있다.
+- S1 이상이면 [../review/ENGINEERING-REVIEW.md](../review/ENGINEERING-REVIEW.md)(Google Engineering Practices 기반)를 열어 4.1 Design부터 4.10 Broader Context까지 순서대로 리뷰하고, 결과 행을 검증 표에 남긴다.
+- `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남긴다. S1 이상인데 `refs`에 `E+`가 없으면 lint가 error를 낸다.
 
 ## 6. Output Summary
 

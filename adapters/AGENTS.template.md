@@ -40,7 +40,7 @@ Understand → Route → Acquire Minimal Context → Plan → Implement
 ```
 
 - S0: short internal plan and targeted verification.
-- S1: lightweight reviewable plan, relevant tests, and engineering review.
+- S1: lightweight reviewable plan, relevant tests, and engineering review per `.engineering/team/review/ENGINEERING-REVIEW.md`.
 - S2: versioned ExecPlan in `.engineering/plans/active/`, risk-based validation, and architecture review.
 - Any qualifying technical failure: automatically create or update the project troubleshooting entry; do not wait for a separate request.
 - Any qualifying completed development or refactoring change: automatically append or update the project development history.
@@ -62,7 +62,7 @@ Before declaring completion:
 1. Run the risk-appropriate commands from `.engineering/project/COMMANDS.md`.
 2. Resolve unexplained deterministic failures before semantic review.
 3. Self-review the full diff and every meaningful changed line.
-4. Apply risk-appropriate review: compact self-review for S0; Self Review plus Engineering Review for S1/S2; add architecture review for S2. Resolve all blockers.
+4. Apply risk-appropriate review: compact self-review for S0. For S1/S2, open `.engineering/team/review/ENGINEERING-REVIEW.md` (Google Engineering Practices-based) and apply sections 4.1-4.10 in order, plus Self Review; add architecture review for S2. Resolve all blockers.
 5. Re-run affected verification after feedback changes.
 6. Update canonical docs when current rules, commands, architecture, or constraints changed.
 7. If a troubleshooting trigger occurred, update its 5W1H summary, evidence, status, verification, and prevention before completion.

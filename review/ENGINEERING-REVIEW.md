@@ -1,5 +1,8 @@
 # Engineering Review Gate
 
+> **Google Engineering Practices 기반 리뷰 방법론.** 원문: <https://google.github.io/eng-practices/> · 채택 근거와 재구성 방식: 중앙 Harness의 `SOURCES.md` 5절.
+> S1 이상 코딩·리팩터링·리뷰 작업은 이 문서의 4.1~4.10을 순서대로 적용하고, 결과를 `DEVELOPMENT-LOG.md` 검증 표와 `refs`의 `E+`로 남긴다.
+
 ## 1. 목적
 
 변경이 현재 요구사항을 만족하면서 전체 code health를 개선하거나 최소한 악화하지 않는지 판단한다. 완벽함보다 지속적인 개선을 지향하되, 명확한 correctness·security·maintainability 회귀는 차단한다.
