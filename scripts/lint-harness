@@ -161,6 +161,19 @@ def check_development_refs(project: Path, lint: Lint) -> None:
             lint.error(f"{entry_id} is {risk_line.group(1)} but refs has no E+ (engineering review not applied)")
 
 
+def check_plan_lifecycle(project: Path, lint: Lint) -> None:
+    active = project / ".engineering/plans/active"
+    if not active.is_dir():
+        return
+    for path in sorted(active.glob("*.md")):
+        text = read_text(path, lint)
+        status = re.search(r"^status:\s*(\S+)", text, re.MULTILINE)
+        if status and status.group(1) in ("completed", "abandoned"):
+            lint.warning(
+                f"plan {path.name} is {status.group(1)} but still in plans/active; move it to plans/completed"
+            )
+
+
 def check_managed_snapshot(project: Path, lint: Lint) -> None:
     team = project / ".engineering/team"
     mappings: list[tuple[Path, Path]] = [(HARNESS_ROOT / "VERSION.md", team / "VERSION.md")]
@@ -288,6 +301,7 @@ def lint_project(project: Path, allow_placeholders: bool, lint: Lint) -> None:
         lint.error("root AGENTS.md version does not match INSTALLATION.yml")
 
     check_development_refs(project, lint)
+    check_plan_lifecycle(project, lint)
 
     if not allow_placeholders:
         placeholder_files = [project / "AGENTS.md"] + markdown_files(project / ".engineering/project")
