@@ -146,7 +146,7 @@ if [[ -d "$TEAM_DIR" ]]; then
 fi
 mv "$TEMP_DIR/team" "$TEAM_DIR"
 
-for name in STACK ARCHITECTURE CONVENTIONS COMMANDS CONSTRAINTS TROUBLESHOOTING DEVELOPMENT-LOG; do
+for name in STACK ARCHITECTURE CONVENTIONS COMMANDS CONSTRAINTS TROUBLESHOOTING DEVELOPMENT-LOG AGENT-NOTES; do
   copy_if_missing \
     "$HARNESS_DIR/templates/project/$name.template.md" \
     "$PROJECT_DIR/.engineering/project/$name.md"

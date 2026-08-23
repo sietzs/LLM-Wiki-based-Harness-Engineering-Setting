@@ -2,6 +2,7 @@
 
 Harness version: `{{HARNESS_VERSION}}`  
 This file is a thin repository entry point. Do not expand it into a full manual.
+This file is centrally managed and replaced by `scripts/update`. Do not edit it in a project; put project-specific agent instructions in `.engineering/project/AGENT-NOTES.md`.
 
 ## Canonical Entry Points
 
@@ -13,6 +14,7 @@ This file is a thin repository entry point. Do not expand it into a full manual.
 - Automatic troubleshooting: `.engineering/team/core/TROUBLESHOOTING.md`
 - Automatic development history: `.engineering/team/core/DEVELOPMENT-LOGGING.md`
 - Project context: `.engineering/project/`
+- Project custom agent rules: `.engineering/project/AGENT-NOTES.md`
 - Verification: `.engineering/team/verification/VERIFICATION.md`
 - Engineering review: `.engineering/team/review/ENGINEERING-REVIEW.md`
 - Knowledge promotion: `.engineering/team/core/KNOWLEDGE-PROMOTION.md`
@@ -23,7 +25,7 @@ This file is a thin repository entry point. Do not expand it into a full manual.
 1. Understand the requested outcome, scope, non-goals, and behavior to preserve.
 2. Classify one primary task type: `FEATURE`, `BUGFIX`, `REFACTOR`, `ARCHITECTURE`, `TEST`, or `DOC`.
 3. Classify risk: `S0`, `S1`, or `S2`.
-4. Read `.engineering/project/COMMANDS.md` and only the other project documents relevant to the task.
+4. Read `.engineering/project/COMMANDS.md`, `.engineering/project/AGENT-NOTES.md`, and only the other project documents relevant to the task.
 5. For BUGFIX or an unexpected non-trivial failure, search `.engineering/project/TROUBLESHOOTING.md` before diagnosing.
 6. For related past changes, search `.engineering/project/DEVELOPMENT-LOG.md` by component, version, or task ID.
 7. Read only the selected playbook. Do not preload every standard, playbook, or Wiki page.

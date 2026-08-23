@@ -12,8 +12,8 @@ The imported `AGENTS.md` and repository `.engineering/` documents are the canoni
 - If an `@` import cannot be resolved, stop treating this file as complete and read the project root `AGENTS.md` directly.
 - Tool capabilities do not weaken repository permissions, raw-source immutability, deterministic verification, or review gates.
 
-## Project-specific Claude Notes
+## Project-specific Notes
 
-<!-- Add only notes that are genuinely unique to Claude Code in this project. -->
-
-- None by default.
+This file is centrally managed and replaced by `scripts/update`; do not edit it in a project.
+Project-specific instructions, including Claude-only notes, live in
+`.engineering/project/AGENT-NOTES.md`.
