@@ -82,6 +82,7 @@ architecture fit, forbidden dependency, compatibility, migration, rollback, oper
 - 운영자가 rollout 상태와 failure를 관찰할 수 있다.
 - deprecated path 제거 조건과 owner가 명확하다.
 - architecture/engineering review blocker가 없다.
+- `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남겼다. S1 이상이면 engineering review 결과가 검증 표에 있고 `refs`에 `E+`가 있다.
 
 ## 6. Prohibited Shortcuts
 

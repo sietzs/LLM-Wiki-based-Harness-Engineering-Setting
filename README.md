@@ -2,13 +2,99 @@
 
 > 프로젝트 규칙, 검증 절차, 개발 이력을 AI 코딩 작업에 연결하는 문서 기반 운영 도구
 >
-> 현재 버전: `0.4.0-rc.1` · 지원 환경: macOS/Linux, Bash, Python 3 (Windows는 Git Bash 또는 WSL)
+> 현재 버전: `0.5.0-rc.1` · 지원 환경: macOS/Linux, Bash, Python 3 (Windows는 Git Bash 또는 WSL)
 
 AI와 함께 개발할 때 가장 자주 반복되는 일은 프로젝트 설명입니다. 구조와 명령, 지켜야 할 선을 매번 다시 말하지 않아도 되게 만드는 것—Team Engineering Harness는 그 설명을 저장소 안에 고정해 둡니다.
 
 설치가 끝나면 실행 명령, architecture, 변경 제약, troubleshooting, 개발·리팩터링 이력이 하나의 문서 체계로 연결됩니다. AI는 실제 작업에 필요한 문서만 읽고, 작업이 끝나면 바뀐 사실과 검증 결과만 해당 문서에 반영합니다.
 
 AI를 사용하지 않는 동안에는 아무것도 실행되지 않습니다. 자동 기록도 AI가 실제 코딩 세션에서 Harness 규칙을 읽고 작업하는 동안에만 발생합니다.
+
+## 5분 개요 — 설치부터 첫 작업까지
+
+### 세 줄 요약
+
+1. 이 저장소를 clone하고, 내 프로젝트에 `scripts/install`을 한 번 실행한다.
+2. 프로젝트에 생긴 `.engineering/project/` 문서 7개를 실제 사실로 채운다.
+3. 이후에는 평소처럼 AI에게 일을 시키면 된다. AI가 문서를 스스로 읽고, 작업 후 기록을 스스로 남긴다.
+
+### 사용 순서
+
+```bash
+# 1. harness 받기 (프로젝트 바깥에 둔다)
+git clone https://github.com/sietzs/LLM-Wiki-based-Harness-Engineering-Setting.git ~/harness
+~/harness/scripts/lint-harness                      # PASS 확인
+
+# 2. 내 프로젝트에 설치 (Git 저장소 하나당 한 번)
+~/harness/scripts/install --project ~/my-project
+~/harness/scripts/lint-harness --project ~/my-project --allow-placeholders
+
+# 3. 프로젝트 문서 채우기 — AI에게 시켜도 된다 (아래 프롬프트 참고)
+# 4. 채운 뒤 엄격 검사
+~/harness/scripts/lint-harness --project ~/my-project
+```
+
+문서 채우기용 프롬프트:
+
+```text
+현재 코드와 설정 파일을 근거로 .engineering/project 문서를 초기화해줘.
+확인할 수 없는 값은 추측하지 말고 UNVERIFIED로 남겨줘.
+COMMANDS.md에는 실제로 성공한 명령만 기록해줘.
+```
+
+### 예시 — 프롬프트 하나가 처리되는 흐름
+
+설치가 끝난 프로젝트에서 이렇게 요청했다고 하자.
+
+```text
+지식 뷰어에 그래프 탐색 화면을 추가해줘.
+```
+
+AI는 `AGENTS.md`를 진입점으로 다음 순서로 움직인다.
+
+```text
+┌ 1. 분류        FEATURE로 분류, 위험도 S1 판정
+│                (여러 파일 + 새 화면 → S0 아님, 계약 변경 없음 → S2 아님)
+│
+├ 2. 최소 문서만  COMMANDS.md   → 검증된 test/build 명령 확인
+│    읽기        CONVENTIONS.md → 컴포넌트 명명·i18n 규칙 확인
+│                playbooks/FEATURE.md → 작업 절차
+│                (STACK, CONSTRAINTS 등 무관한 문서는 읽지 않는다)
+│
+├ 3. 구현        기존 패턴을 따라 화면 추가
+│
+├ 4. 결정론적    npm run lint → npm test → npm run build
+│    검증        전부 통과할 때까지 리뷰로 넘어가지 않는다
+│
+├ 5. 리뷰        Self Review + Engineering Review(S1 필수)
+│                finding이 나오면 수정 → 영향받은 검증만 재실행
+│
+└ 6. 기록        DEVELOPMENT-LOG.md에 항목 자동 추가:
+                 - 무엇을 왜 바꿨고 어떻게 검증했는지
+                 - risk: S1
+                 - refs: "R+ K+ PB:FEATURE+ V+ S+ E+ | c+ v+"
+                   (실제로 연 문서만 기호로 남긴다)
+```
+
+작업 중 재사용 가치가 있는 장애를 만나면 `TROUBLESHOOTING.md`에, 범위 밖 후속 과제는 `plans/TECH-DEBT.md`에 함께 기록된다. 사용자가 시키지 않아도 된다.
+
+### 잘 돌고 있는지 확인하는 법
+
+```bash
+# 각 작업이 어떤 문서를 실제로 읽고 어떤 리뷰를 했는지 한 줄씩 확인
+rg -n '^refs:' .engineering/project/DEVELOPMENT-LOG.md
+
+# 형식 위반과 리뷰 누락은 lint가 잡는다
+~/harness/scripts/lint-harness --project ~/my-project
+```
+
+`refs` 기호의 뜻: 대문자 = 팀 공통 규칙(`E` = engineering review), 소문자 = 프로젝트 문서(`c` = COMMANDS). 접미사 `+` 적용 / `?` 확인했으나 해당 없음 / `!` 필요했으나 못 함. S1 이상인데 `E+`가 없으면 lint가 error를 낸다.
+
+### 의도적으로 다루지 않는 것
+
+- **에이전트 위임·오케스트레이션** (메인/서브 모델 분업): 특정 도구 기능에 의존하면 Codex·Claude Code 어느 쪽에서도 동작해야 하는 이 harness의 전제가 깨진다. 필요하면 각 도구 설정에서 별도로 한다.
+- **런타임 FLAGS**: 행동 전환은 S0/S1/S2 위험도 분류가 담당한다.
+- **모든 대화의 자동 기록**: 재사용 가치가 검증된 것만 기록한다. Wiki가 초기에 비어 있는 것은 정상이다.
 
 ## 이 도구가 해결하는 문제
 
@@ -405,7 +491,7 @@ GitHub Actions에서는 중앙 lint와 전체 회귀 테스트를 함께 실행�
 
 ## 현재 상태와 한계
 
-`0.4.0-rc.1`은 자동 install, update, lint, CI, 임시 프로젝트 회귀 테스트에 더해 적용한 review와 참조 문서를 명시적으로 기록하게 만든 release candidate입니다.
+`0.5.0-rc.1`은 자동 install, update, lint, CI, 임시 프로젝트 회귀 테스트에 더해 적용한 review와 참조 문서를 `refs` 기호로 기록하게 하고 그 형식과 리뷰 누락을 lint가 기계 검사하는 release candidate입니다.
 
 완료된 범위:
 

@@ -97,6 +97,7 @@ Troubleshooting register 기록과 Wiki promotion은 별개다. qualifying episo
 - regression protection 또는 대체 검증이 있다.
 - 원래 reproduction과 관련 suite 결과가 기록되었다.
 - workaround, remaining exposure와 follow-up이 공개되었다.
+- `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남겼다. S1 이상이면 engineering review 결과가 검증 표에 있고 `refs`에 `E+`가 있다.
 
 ## 7. Output Summary
 

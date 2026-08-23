@@ -57,6 +57,7 @@ behavior change가 숨어들지 않았는지 모든 meaningful line을 확인한
 - 새 abstraction이 현재 복잡도를 실제로 줄인다.
 - test와 verification이 behavior 보존을 뒷받침한다.
 - 후속 refactor 후보가 현재 change에 섞이지 않았다.
+- `DEVELOPMENT-LOG.md` 항목에 `risk:`와 실제 연 문서의 `refs:` 기호 줄을 남겼다. S1 이상이면 engineering review 결과가 검증 표에 있고 `refs`에 `E+`가 있다.
 
 ## 6. Output Summary
 

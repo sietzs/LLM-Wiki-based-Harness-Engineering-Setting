@@ -52,6 +52,7 @@ id: DEV-YYYYMMDD-NNN
 recorded_at: YYYY-MM-DD HH:mm TZ
 change_type: feature|bugfix|refactor|architecture|test|docs|tooling|maintenance
 status: completed|partial|rolled_back
+risk: S0|S1|S2
 component:
   - repository-relative/component
 behavior_change: added|changed|preserved|removed
@@ -100,13 +101,14 @@ metadata의 `refs`는 이번 작업에서 **실제로 연 문서**를 한 줄 �
 |---|---|---|---|---|
 | `R` | core/TASK-ROUTING | | `s` | STACK |
 | `K` | core/RISK-TIERS | | `a` | ARCHITECTURE |
-| `PB:<TYPE>` | playbooks/`<TYPE>` | | `v` | CONVENTIONS |
-| `V` | verification/VERIFICATION | | `c` | COMMANDS |
-| `S` | review/SELF-REVIEW | | `n` | CONSTRAINTS |
-| `E` | review/ENGINEERING-REVIEW | | `t` | TROUBLESHOOTING |
-| `A` | architecture review (S2) | | `d` | DEVELOPMENT-LOG |
-| `F` | review/FEEDBACK-LOOP | | `p` | plans/active ExecPlan |
-| `W` | core/KNOWLEDGE-PROMOTION | | `b` | plans/TECH-DEBT |
+| `P` | core/PLANNING | | `v` | CONVENTIONS |
+| `PB:<TYPE>` | playbooks/`<TYPE>` | | `c` | COMMANDS |
+| `V` | verification/VERIFICATION | | `n` | CONSTRAINTS |
+| `S` | review/SELF-REVIEW | | `t` | TROUBLESHOOTING |
+| `E` | review/ENGINEERING-REVIEW | | `d` | DEVELOPMENT-LOG |
+| `A` | architecture review (S2) | | `p` | plans/active ExecPlan |
+| `F` | review/FEEDBACK-LOOP | | `b` | plans/TECH-DEBT |
+| `W` | core/KNOWLEDGE-PROMOTION | | | |
 
 접미 기호 — 기호 뒤에 하나만 붙인다.
 
@@ -116,7 +118,9 @@ metadata의 `refs`는 이번 작업에서 **실제로 연 문서**를 한 줄 �
 | `?` | 확인했으나 이번 변경에 해당 없음 |
 | `!` | 필요했으나 실행하지 못함 (사유를 남은 위험에 적는다) |
 
-읽지 않은 문서는 아예 쓰지 않는다. S1 이상에서 `E`가 없거나 `E!`이면 완료로 보고하지 않는다.
+읽지 않은 문서는 아예 쓰지 않는다. S1 이상에서 `E+`가 없으면 완료로 보고하지 않는다.
+
+`refs`와 `risk`는 `scripts/lint-harness`가 기계 검사한다: 기호 문법 위반은 error, `risk: S1|S2`인데 `E+`가 없으면 error다.
 
 이 한 줄로 Harness의 어떤 규칙이 실제 작동하고 어떤 규칙이 무시되는지 확인한다.
 
