@@ -263,6 +263,31 @@ Claude Code를 사용하지 않으면 다음 옵션을 사용합니다.
   --overwrite-adapters
 ```
 
+### 설치 전 `.gitignore` 확인
+
+Harness는 프로젝트의 `.gitignore`를 만들거나 수정하지 않습니다. 설치 전에 빌드 산출물이 Git에 추적되고 있지 않은지 확인합니다. 추적되고 있으면 dependency를 설치하거나 build를 실행할 때마다 의미 없는 diff가 쌓이고, 팀원 사이에 충돌이 생깁니다.
+
+```bash
+git -C "/absolute/path/to/my-project" ls-files \
+  | grep -E 'node_modules/|\.next/|__pycache__/|\.egg-info/|\.venv/'
+```
+
+출력이 있으면 해당 규칙을 `.gitignore`에 추가한 뒤 추적을 끊습니다. `--cached`는 Git 추적만 끊고 디스크의 파일은 남깁니다.
+
+```bash
+git rm -r --cached "<추적 중인 경로>"
+```
+
+언어별로 자주 누락되는 항목은 다음과 같습니다.
+
+| 언어/도구 | 규칙 |
+|---|---|
+| Node | `node_modules/`, `.next/`, `dist/`, `build/`, `*.tsbuildinfo` |
+| Python | `__pycache__/`, `*.pyc`, `.venv/`, `.pytest_cache/`, `*.egg-info/` |
+| 공통 | `.env`, `.env.*`(단 `.env.example` 제외), `*.log`, `.DS_Store` |
+
+`*.egg-info/`는 특히 놓치기 쉽습니다. setuptools가 만드는 패키지 metadata이고 `uv sync`나 editable 설치마다 갱신되므로, 추적하면 매번 diff가 발생합니다.
+
 ### 설치 직후 초기화
 
 Project template에는 확인되지 않은 값을 위한 placeholder가 있습니다. 설치 스크립트는 프로젝트의 기술 스택과 명령을 추측하지 않습니다.
