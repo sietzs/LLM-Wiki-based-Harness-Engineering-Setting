@@ -3,7 +3,7 @@
 ## Current Version
 
 ```text
-0.4.0-rc.1
+0.5.0-rc.1
 ```
 
 상태: **Automation release candidate**  
@@ -59,7 +59,8 @@
 | `0.2.0-rc.1` | Knowledge Promotion, LLM Wiki, maintenance, adapters, 수동 설치 검증 | 완료 |
 | `0.2.0-rc.2` | automatic troubleshooting capture와 누적 template | 완료 |
 | `0.3.0-rc.1` | install/update/lint, CI, development history, 보존 회귀 테스트 | 완료 |
-| `0.4.0-rc.1` | review 적용 여부와 참조 문서의 명시적 기록 (`applied_references`) | 현재 릴리스 후보 |
+| `0.4.0-rc.1` | review 적용 여부와 참조 문서의 명시적 기록 (`refs`) | 완료 |
+| `0.5.0-rc.1` | refs/risk 기계 검사 lint, playbook 산출물 게이트, 사용 예시 문서 | 현재 릴리스 후보 |
 | `0.3.0` | 실제 제품 pilot 결과와 발견된 migration 반영 | 예정 |
 | `1.0.0` | 팀 rollout 기준, license와 운영 지표 충족 | 예정 |
 
@@ -68,7 +69,7 @@
 실제 프로젝트에 설치할 때 `.engineering/team/INSTALLATION.yml`에 다음 정보를 기록한다.
 
 ```yaml
-harness_version: 0.4.0-rc.1
+harness_version: 0.5.0-rc.1
 source_repository: team-engineering-harness
 source_revision: <git-commit-or-local-snapshot>
 installed_at: <iso-8601-timestamp>
@@ -108,7 +109,13 @@ installed_at: <iso-8601-timestamp>
 
 ## RC Verification Evidence
 
-`0.4.0-rc.1`에서 추가로 확인한 항목:
+`0.5.0-rc.1`에서 추가로 확인한 항목:
+
+- `refs` 기호 문법과 S1+ `E+` 누락의 기계 검사 (`lint-harness`)
+- 실제 pilot에서 refs가 산문으로 기록된 위반 사례를 근거로 검사 도입
+- playbook 6종의 Completion Gate에 기록 산출물 요구 추가
+
+`0.4.0-rc.1`에서 확인한 항목:
 
 - 실제 프로젝트(fe/be 단일 저장소) pilot에서 development history와 ExecPlan, Tech Debt가 자동 기록됨
 - 같은 pilot에서 S2 작업의 engineering review가 기록되지 않는 공백을 발견해 완료 조건에 반영
