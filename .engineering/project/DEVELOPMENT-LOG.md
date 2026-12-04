@@ -1,150 +1,55 @@
----
-document_type: development-history
-owner: "harness-maintainer (개인)"
-default_timezone: "Asia/Seoul"
-last_reviewed: "2026-08-29"
----
+# Development Log
 
-# Project Development Log
+완료된 변경의 이유와 검증 결과를 날짜순으로 누적한다. Git은 무엇이 바뀌었는지를, 이 문서는 왜 바꿨고 무엇으로 확인했는지를 남긴다. 기록 조건과 규칙은 `.engineering/team/HARNESS.md` 7.2절에 있다. 새 항목은 맨 아래에 추가하고, 같은 작업의 작은 후속 수정은 기존 항목에 덧붙인다.
 
-## 1. 이 문서의 역할
+`risk`와 `review`는 lint가 검사한다. `risk`는 `S0`, `S1`, `S2` 중 정확히 하나를 쓰고, `review`에는 실제로 적용한 리뷰만 쓴다. S1/S2 항목에 `engineering`이 없으면 error다.
 
-기능 개발, 버그 수정, 리팩터링과 구조 변경을 날짜와 version 순서로 누적한다. Git이 파일 단위 변경을 보여준다면, 이 문서는 변경의 이유와 검증 결과를 사람이 빠르게 이해할 수 있게 정리한다.
-
-에이전트는 [Automatic Development History](../team/core/DEVELOPMENT-LOGGING.md)의 기록 조건을 만족하면 별도 요청 없이 이 문서의 마지막에 항목을 추가하거나 현재 작업 항목을 갱신한다.
-
-## 2. 빠른 검색
-
-새 항목을 만들기 전에 날짜, component, version, task ID와 제목을 검색한다.
-
-```bash
-rg -n "<DEV-ID|version|component|task>" .engineering/project/DEVELOPMENT-LOG.md
-```
-
-## 3. 작성 규칙
-
-- ID: `DEV-YYYYMMDD-NNN`
-- 정렬: 오래된 항목부터 작성하고 새 항목은 문서 맨 아래에 추가
-- version: 실제 project version을 사용하며 없으면 `unversioned`
-- 같은 작업의 작은 후속 변경: 기존 항목의 `Update History`에 추가
-- 검증하지 않은 항목: `not_run`과 이유를 명시
-- 관련 장애: `TS-*` ID로 연결하고 진단 내용을 중복 복사하지 않음
-
-## 4. 항목 Template
+## 항목 형식
 
 ````markdown
 ## [DEV-YYYYMMDD-NNN] 사람이 이해하기 쉬운 변경 제목
 
-### 한눈에 보기
-
-| 항목 | 내용 |
-|---|---|
-| 날짜 | YYYY-MM-DD HH:mm TZ |
-| 버전 | `before` → `after` 또는 `unversioned` |
-| 종류 | feature / bugfix / refactor / architecture / test / docs / tooling / maintenance |
-| 영역 | frontend, backend, API, database처럼 찾기 쉬운 component |
-| 결과 | 이번 변경으로 달라졌거나 그대로 보존된 핵심 동작 한 문장 |
-
-### Metadata
-
-```yaml
-id: DEV-YYYYMMDD-NNN
-recorded_at: YYYY-MM-DD HH:mm TZ
-change_type: feature|bugfix|refactor|architecture|test|docs|tooling|maintenance
-status: completed|partial|rolled_back
-risk: S0|S1|S2
-component:
-  - repository-relative/component
-behavior_change: added|changed|preserved|removed
-project_version_before: version|unversioned
-project_version_after: version|unversioned
-version_source: package.json|pyproject.toml|VERSION|tag-policy|none
-harness_version: installed-version
-refs: "R+ K+ PB:FEATURE+ G+ V+ S+ E+ A? | c+ v+ a? n?"
-related_task:
-  - issue|plan|PR|commit|none
-related_troubleshooting:
-  - TS-YYYYMMDD-NNN|none
-tags:
-  - searchable-tag
-```
-
-### 왜 바꿨나요?
-
-사용자 문제, 기술 부채 또는 변경 목적을 두세 문장으로 설명한다.
-
-### 무엇이 바뀌었나요?
-
-- component와 책임 단위의 핵심 변경
-- 호환성, migration 또는 설정 변화
-- 리팩터링이면 보존한 외부 동작
-
-### 어떻게 확인했나요?
-
-| 검증 | command/evidence | 결과 |
-|---|---|---|
-| targeted | `exact command` | passed / failed / not_run |
-| broader | `exact command` | passed / failed / not_run |
-| self review | 전체 diff와 의미 있는 변경 라인 | passed / findings |
-| engineering review | S1/S2 필수. 적용한 review 문서와 확인 항목 | passed / findings / not_run |
-| architecture review | S2 필수 | passed / findings / N/A |
-
-실행하지 않은 검사는 이유와 남은 위험을 함께 적는다. S1 이상에서 engineering review가 `not_run`이면 완료로 보고하지 않는다.
-
-### refs 표기 규칙
-
-metadata의 `refs`는 이번 작업에서 **실제로 연 문서**를 한 줄 기호로 남긴다. 문장으로 설명하지 않는다.
-
-형식: `refs: "<team 기호> | <project 기호>"` — 대문자는 team 규칙, 소문자는 project 문서.
-
-| team | 문서 | | project | 문서 |
-|---|---|---|---|---|
-| `R` | core/TASK-ROUTING | | `s` | STACK |
-| `K` | core/RISK-TIERS | | `a` | ARCHITECTURE |
-| `P` | core/PLANNING | | `v` | CONVENTIONS |
-| `PB:<TYPE>` | playbooks/`<TYPE>` | | `c` | COMMANDS |
-| `V` | verification/VERIFICATION | | `n` | CONSTRAINTS |
-| `S` | review/SELF-REVIEW | | `t` | TROUBLESHOOTING |
-| `E` | review/ENGINEERING-REVIEW | | `d` | DEVELOPMENT-LOG |
-| `A` | architecture review (S2) | | `p` | plans/active ExecPlan |
-| `F` | review/FEEDBACK-LOOP | | `b` | plans/TECH-DEBT |
-| `W` | core/KNOWLEDGE-PROMOTION | | `m` | AGENT-NOTES |
-| `U` | core/AUTHORITY | | | |
-| `G` | standards/ENGINEERING-PRINCIPLES | | | |
-| `T` | standards/TESTING-POLICY | | | |
-| `C` | standards/CHANGE-POLICY | | | |
-| `D` | standards/DOCUMENTATION-POLICY | | | |
-
-접미 기호 — 기호 뒤에 하나만 붙인다.
-
-| 기호 | 뜻 |
-|---|---|
-| `+` | 열어서 적용함 |
-| `?` | 확인했으나 이번 변경에 해당 없음 |
-| `!` | 필요했으나 실행하지 못함 (사유를 남은 위험에 적는다) |
-
-읽지 않은 문서는 아예 쓰지 않는다. S1 이상에서 `E+`가 없으면 완료로 보고하지 않는다.
-
-`refs`와 `risk`는 `scripts/lint-harness`가 기계 검사한다: 기호 문법 위반은 error, `risk: S1|S2`인데 `E+`가 없으면 error, 새 항목(2026-08-24 이후 ID)에 `risk` 필드가 없어도 error다.
-
-이 한 줄로 Harness의 어떤 규칙이 실제 작동하고 어떤 규칙이 무시되는지 확인한다.
-
-```bash
-rg -n '^refs:' .engineering/project/DEVELOPMENT-LOG.md
-```
-
-### 결정과 남은 일
-
-- 주요 결정·trade-off:
-- 남은 위험:
-- 후속 작업:
-
-### Update History
-
-- YYYY-MM-DD HH:mm TZ — 최초 작성, 검증 결과와 상태 기록
+- date: YYYY-MM-DD
+- type: feature | bugfix | refactor | architecture | test | docs | tooling
+- risk: S1
+- review: self, engineering
+- version: before → after | unversioned
+- component: 찾기 쉬운 영역 이름
+- why: 사용자 문제 또는 변경 목적
+- what: 달라진 동작 또는 보존한 동작. 호환성·migration 영향
+- verify: `정확한 명령` → passed | failed | not_run (이유)
+- links: TS-…, plan, issue, PR | none
+- follow-up: 남은 위험과 후속 작업 | none
 ````
 
-## 5. Development History
+## 기록
 
 <!-- 새 항목은 이 아래에 추가한다. -->
 
+## [DEV-20261204-001] Harness를 핵심만 남기고 재구성 (0.8.0-rc.1)
+
+- date: 2026-12-04 KST
+- type: architecture
+- risk: S2
+- review: self, engineering, architecture
+- version: 0.7.0-rc.1 → 0.8.0-rc.1
+- component: 저장소 전체 (team 문서, install/update/lint, template, CI, README)
+- why: team 문서가 30여 개 약 125KB로 불어나 S1 작업 한 번의 읽기 비용이 컸고, 같은 규칙이 playbook·standard·adapter에 반복됐다. 설치본 사본 60여 개가 저장소에 중복 커밋돼 있었고, lint는 설치된 프로젝트에서 단독 실행이 불가능했으며 E+/risk 검사를 우회할 수 있었다.
+- what: team 문서를 `HARNESS.md`, `REVIEW.md`, `WIKI.md`로 통합. `scripts/install`, `scripts/update`, `scripts/lint-harness`를 `.engineering/team/harness.py` 하나로 통합(Bash·Perl 의존 제거, snapshot에 포함). 중앙 저장소를 기준 설치본으로 바꿔 사본 제거. Wiki를 flat page로 단순화하고 orphan·sources·raw sha256 검사 추가. `refs` 기호 줄을 `review:`로 대체(옛 `E+`는 계속 인정). root adapter 변조 검사, downgrade 거부 추가. 프로젝트 소유 경로와 파일명은 유지해 기존 설치는 install 한 번으로 올라온다. 삭제: maintenance 3종(HARNESS.md 10절로 축소), `OTHER-AGENT` adapter, `SOURCES.md`(README 1절로 축소), `--keep-adapters`·`--overwrite-adapters` flag, Markdown fence 검사, 7z 아카이브.
+- verify: `python .engineering/team/harness.py lint` → passed. `python tests/test_harness.py` → passed (Windows 11, Python 3.14.0). 0.7.0-rc.1의 `scripts/install`로 만든 임시 프로젝트에 새 install 실행 후 설치본의 `harness.py lint --allow-placeholders` → passed (옛 문서 링크 warning 2건, 의도된 동작). macOS·Linux → not_run (CI matrix에 추가했으나 push 전이라 실행되지 않음).
+- links: TS-20261204-001
+- follow-up: S2인데 구현 전에 ExecPlan을 쓰지 않았다(사용자 요청으로 한 세션에 진행, 계획 대신 이 항목과 VERSION.md의 migration 절로 대체). 줄인 문서에서 에이전트 준수율이 유지되는지는 실제 프로젝트 pilot으로 확인해야 한다. 실제 pilot 프로젝트의 업그레이드는 아직 하지 않았다.
+
+## [DEV-20261204-002] sample project pilot에서 드러난 Harness 공백 보완 (0.8.0-rc.2)
+
+- date: 2026-12-04
+- type: tooling
+- risk: S1
+- review: self, engineering
+- version: 0.8.0-rc.1 → 0.8.0-rc.2
+- component: `.engineering/team/` (AGENTS adapter, HARNESS, WIKI, harness.py check_wiki, templates), tests, README
+- why: fresh agent로 sample project를 돌린 결과 S0 작업이 기록 여부를 알려고 HARNESS.md를 열어야 했고, 달성 불가능한 목표에서 check를 통과시키려 contract를 깨는 경로가 열려 있었으며, S2 정의가 호환되는 추가까지 포함했다. lint는 page를 뒷받침하지 않는 `sources`를 통과시켰고 COMMANDS·EXEC-PLAN·TECH-DEBT template에 자기모순과 표 깨짐이 있었다.
+- what: `AGENTS.md`에 DEV/TS 기록 기준 요약, 달성 불가 시 즉시 `blocked`, S2를 기존 contract 변경·제거로 한정. HARNESS 2·3·4·5·7·8절, WIKI 2·3·5·6절 보강. `check_wiki`가 `sources`의 `SRC-…`(MANIFEST 등록, HTML comment 제외)와 `code:`/`doc:` 경로 존재를 검사(`source_ids:` 계속 인정). COMMANDS(UNVERIFIED 문장 제거, 없는 단계는 "없음"), DEVELOPMENT-LOG(date 형식), EXEC-PLAN(안내를 comment로, 선택 절 표시), TECH-DEBT·MANIFEST(예시 comment를 표 위로), `last_verified` 의미 주석. 이 저장소의 `plans/TECH-DEBT.md`, `llm-wiki/raw/MANIFEST.md`를 template과 동기화.
+- verify: `python .engineering/team/harness.py lint` → passed. `python tests/test_harness.py` → passed (Windows 11). 새 lint 검사 2개는 각각 실패 사례 test가 있다. macOS·Linux → not_run (push 전).
+- links: none
+- follow-up: `code:`/`doc:` 경로 검사는 존재만 본다. 경로가 주장을 실제로 뒷받침하는지는 여전히 의미 검사(WIKI.md 6절)다. 이미 설치된 프로젝트의 TECH-DEBT·MANIFEST 표는 install이 덮어쓰지 않으므로 수동으로 예시 comment를 옮겨야 한다.
