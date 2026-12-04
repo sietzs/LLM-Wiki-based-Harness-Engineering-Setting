@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Team Engineering Harness 0.8.0-rc.2 안내</title>
+<style>
+:root {
+  --paper: #F2F4F1;
+  --panel: #FFFFFF;
+  --ink: #1C2630;
+  --ink-2: #4C5A67;
+  --line: #CDD4D8;
+  --line-strong: #8F9BA5;
+  --central: #3B4FA0;
+  --central-tint: #E5E8F6;
+  --project: #1F7A5C;
+  --project-tint: #E0F0E8;
+  --gate: #8F5A00;
+  --gate-tint: #FAEDD2;
+  --stop: #B3372F;
+  --stop-tint: #F8E1DE;
+  --code-bg: #E8ECE9;
+  --sans: system-ui, -apple-system, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "D2Coding", Consolas, "Cascadia Mono", "Noto Sans Mono", monospace;
+  --measure: 46rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12181E; --panel: #1A222A; --ink: #E3E8EC; --ink-2: #A6B2BC;
+    --line: #33404B; --line-strong: #6C7B88;
+    --central: #9AA8F4; --central-tint: #222A4A;
+    --project: #62C9A0; --project-tint: #15322A;
+    --gate: #E8AE45; --gate-tint: #382B12;
+    --stop: #F2877B; --stop-tint: #3C1F1C;
+    --code-bg: #212B34;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12181E; --panel: #1A222A; --ink: #E3E8EC; --ink-2: #A6B2BC;
+  --line: #33404B; --line-strong: #6C7B88;
+  --central: #9AA8F4; --central-tint: #222A4A;
+  --project: #62C9A0; --project-tint: #15322A;
+  --gate: #E8AE45; --gate-tint: #382B12;
+  --stop: #F2877B; --stop-tint: #3C1F1C;
+  --code-bg: #212B34;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); font-size: 1.0625rem; line-height: 1.75;
+  word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--central); text-underline-offset: 0.2em; }
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--gate); outline-offset: 2px; border-radius: 3px;
+}
+code, pre { font-family: var(--mono); font-size: 0.9em; }
+:not(pre) > code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; word-break: normal; overflow-wrap: anywhere; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--panel); padding: 0.5rem 1rem; z-index: 10; }
+.skip:focus { left: 0.5rem; top: 0.5rem; }
+
+/* layout */
+.shell { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); max-width: 78rem; margin: 0 auto; }
+.toc {
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 2rem 1.25rem 2rem 1.5rem; border-right: 1px solid var(--line);
+}
+.toc-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 1rem; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li a {
+  display: block; padding: 0.35rem 0.6rem; margin-left: -0.6rem; border-radius: 6px;
+  color: var(--ink-2); text-decoration: none; font-size: 0.93rem; line-height: 1.4;
+  border-left: 3px solid transparent;
+}
+.toc li a:hover { color: var(--ink); background: var(--code-bg); }
+.toc li a[aria-current="true"] { color: var(--ink); border-left-color: var(--central); background: var(--code-bg); }
+.theme-btn {
+  margin-top: 1.5rem; font: inherit; font-size: 0.88rem; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.35rem 0.7rem; cursor: pointer;
+}
+main { padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 5rem; min-width: 0; }
+.prose { max-width: var(--measure); }
+
+@media (max-width: 900px) {
+  .shell { display: block; }
+  .toc {
+    position: sticky; top: 0; z-index: 5; height: auto; overflow: visible;
+    padding: 0.5rem 0.75rem; border-right: 0; border-bottom: 1px solid var(--line);
+    background: var(--paper); display: flex; align-items: center; gap: 0.5rem;
+  }
+  .toc-title { display: none; }
+  .toc nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .toc nav::-webkit-scrollbar { display: none; }
+  .toc ol { display: flex; gap: 0.25rem; white-space: nowrap; }
+  .toc li a { margin: 0; border-left: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; font-size: 0.88rem; }
+  .toc li a[aria-current="true"] { border-bottom-color: var(--central); }
+  .theme-btn { margin: 0; flex: none; }
+}
+
+/* type */
+header.hero { max-width: var(--measure); padding-bottom: 2rem; border-bottom: 2px solid var(--ink); margin-bottom: 1rem; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 1.25rem; font-weight: 800; }
+.lede { font-size: 1.22rem; line-height: 1.65; margin: 0 0 1rem; }
+.meta { color: var(--ink-2); font-size: 0.95rem; margin: 0; }
+section { padding-top: 3rem; }
+h2 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; letter-spacing: -0.01em; }
+h3 { font-size: 1.2rem; line-height: 1.35; margin: 2rem 0 0.6rem; }
+h4 { font-size: 1rem; margin: 0 0 0.4rem; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin-bottom: 0.3rem; }
+.muted { color: var(--ink-2); }
+.note { border-left: 4px solid var(--gate); background: var(--gate-tint); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin: 1rem 0; max-width: var(--measure); }
+.note.stop { border-left-color: var(--stop); background: var(--stop-tint); }
+.note p:last-child { margin-bottom: 0; }
+
+/* code */
+pre {
+  background: var(--code-bg); color: var(--ink); padding: 0.9rem 1rem; border-radius: 8px;
+  overflow-x: auto; line-height: 1.55; margin: 0 0 1rem; max-width: 100%;
+  word-break: normal; overflow-wrap: normal; white-space: pre;
+}
+.code { position: relative; max-width: var(--measure); }
+.copy {
+  position: absolute; top: 0.45rem; right: 0.45rem; font: inherit; font-size: 0.78rem;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 5px; padding: 0.1rem 0.5rem; cursor: pointer;
+}
+.code pre { padding-right: 4.5rem; }
+
+/* figures */
+figure { margin: 1.5rem 0 2rem; }
+figcaption { color: var(--ink-2); font-size: 0.92rem; margin-top: 0.6rem; max-width: var(--measure); }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.scroll svg { display: block; width: 100%; height: auto; }
+.w960 svg { min-width: 760px; }
+.w900 svg { min-width: 680px; }
+.w880 svg { min-width: 640px; }
+
+/* svg vocabulary */
+.d-box { fill: var(--panel); stroke: var(--line-strong); stroke-width: 1.3; }
+.d-fill { fill: var(--code-bg); stroke: var(--line-strong); stroke-width: 1.3; }
+.d-central { fill: var(--central-tint); stroke: var(--central); stroke-width: 1.5; }
+.d-project { fill: var(--project-tint); stroke: var(--project); stroke-width: 1.5; }
+.d-gate { fill: var(--gate-tint); stroke: var(--gate); stroke-width: 2; }
+.d-stop { fill: var(--stop-tint); stroke: var(--stop); stroke-width: 1.6; }
+.d-t { fill: var(--ink); font: 600 14px var(--sans); }
+.d-tl { fill: var(--ink); font: 700 16px var(--sans); }
+.d-s { fill: var(--ink-2); font: 400 12.5px var(--sans); }
+.d-m { font-family: var(--mono); }
+.d-c { fill: var(--central); }
+.d-p { fill: var(--project); }
+.d-g { fill: var(--gate); }
+.d-r { fill: var(--stop); }
+.d-edge { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
+.d-edge-g { fill: none; stroke: var(--gate); stroke-width: 2; }
+.d-edge-r { fill: none; stroke: var(--stop); stroke-width: 1.6; }
+.d-edge-c { fill: none; stroke: var(--central); stroke-width: 1.6; }
+.d-track { fill: none; stroke: var(--ink); stroke-width: 3; }
+.d-dash { stroke-dasharray: 5 4; }
+.mk-ink { fill: var(--ink-2); }
+.mk-gate { fill: var(--gate); }
+.mk-stop { fill: var(--stop); }
+.mk-c { fill: var(--central); }
+.mk-track { fill: var(--ink); }
+
+/* tree */
+.tree { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0 0.5rem; }
+@media (max-width: 700px) { .tree { grid-template-columns: 1fr; } }
+.zone { border: 2px solid; border-radius: 10px; padding: 1rem 1rem 0.6rem; }
+.zone.central { border-color: var(--central); background: var(--central-tint); }
+.zone.project { border-color: var(--project); background: var(--project-tint); }
+.zone h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.zone.central h3 { color: var(--central); }
+.zone.project h3 { color: var(--project); }
+.zone > p { font-size: 0.93rem; margin-bottom: 0.75rem; }
+.files { list-style: none; padding: 0; margin: 0; }
+.files li { padding: 0.45rem 0 0.45rem 0.9rem; border-left: 2px solid var(--line-strong); margin: 0; position: relative; font-size: 0.93rem; line-height: 1.5; }
+.files li::before { content: ""; position: absolute; left: -2px; top: 1.05rem; width: 0.65rem; border-top: 2px solid var(--line-strong); }
+.files li:last-child { border-left-color: transparent; }
+.files li:last-child::after { content: ""; position: absolute; left: -2px; top: 0; height: 1.05rem; border-left: 2px solid var(--line-strong); }
+.files code { background: var(--panel); font-weight: 600; }
+.files .sub { margin: 0.3rem 0 0 0.2rem; }
+.files .why { display: block; color: var(--ink-2); }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 40rem; font-size: 0.95rem; line-height: 1.55; }
+th, td { text-align: left; vertical-align: top; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--line); }
+thead th { background: var(--code-bg); font-weight: 700; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+tbody th { font-weight: 700; white-space: nowrap; }
+.depth { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 0.4rem; }
+.depth i { width: 10px; height: 10px; border-radius: 2px; border: 1.5px solid var(--ink); }
+.depth i.on { background: var(--ink); }
+.lvl { display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1.5px solid; white-space: nowrap; }
+.lvl.err { color: var(--stop); border-color: var(--stop); background: var(--stop-tint); }
+.lvl.warn { color: var(--gate); border-color: var(--gate); background: var(--gate-tint); }
+
+/* task types */
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 1.5rem; margin: 1.5rem 0; }
+.type { border-top: 2px solid var(--ink); padding: 0.8rem 0 1.2rem; }
+.type h3 { margin: 0 0 0.15rem; font-family: var(--mono); font-size: 1.05rem; }
+.type .when { color: var(--ink-2); font-size: 0.93rem; margin-bottom: 0.5rem; }
+.type ul { font-size: 0.95rem; margin-bottom: 0.4rem; }
+.type .no { font-size: 0.9rem; color: var(--stop); margin: 0; }
+
+/* records */
+.rec { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0; }
+@media (max-width: 760px) { .rec { grid-template-columns: 1fr; } }
+.rec > div { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 1rem; min-width: 0; }
+.rec h3 { margin: 0 0 0.4rem; }
+.rec .file { font-size: 0.88rem; color: var(--ink-2); margin-bottom: 0.6rem; }
+.rec h4 { margin-top: 0.8rem; }
+.rec ul { font-size: 0.94rem; }
+.rec .skipit li { color: var(--ink-2); }
+.example-label { font-size: 0.9rem; color: var(--ink-2); margin: 1.25rem 0 0.4rem; }
+
+/* faq */
+details { border-bottom: 1px solid var(--line); padding: 0.4rem 0; max-width: var(--measure); }
+details:first-of-type { border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 700; padding: 0.5rem 0; }
+details > div { padding: 0 0 0.6rem; }
+
+footer { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.9rem; max-width: var(--measure); }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="a-gate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-gate" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="a-stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-stop" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="a-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-c" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="a-track" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-track" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="toc">
+    <p class="toc-title">목차</p>
+    <nav aria-label="목차">
+      <ol>
+        <li><a href="#overview">한눈에 보기</a></li>
+        <li><a href="#installed">무엇이 설치되나</a></li>
+        <li><a href="#flow">작업 하나의 흐름</a></li>
+        <li><a href="#risk">위험도 S0 / S1 / S2</a></li>
+        <li><a href="#types">작업 종류 6가지</a></li>
+        <li><a href="#records">기록</a></li>
+        <li><a href="#wiki">LLM Wiki</a></li>
+        <li><a href="#commands">설치·업데이트·검사</a></li>
+        <li><a href="#faq">자주 하는 질문</a></li>
+      </ol>
+    </nav>
+    <button class="theme-btn" type="button" id="theme-btn" aria-label="화면 테마 바꾸기">테마: 자동</button>
+  </aside>
+
+  <main id="content">
+    <header class="hero">
+      <h1>Team Engineering Harness</h1>
+      <p class="lede">AI 코딩 에이전트(Claude Code, Codex 등)가 팀의 개발 규칙을 스스로 읽고, 지키고, 기록하게 만드는 문서 묶음과, 그 결과를 기계로 검사하는 스크립트 하나입니다.</p>
+      <p class="meta">이 페이지는 <code>0.8.0-rc.2</code> 기준입니다. 필요한 것은 Python 3뿐이고 Windows, macOS, Linux에서 동작합니다.</p>
+    </header>
+
+    <!-- 1 -->
+    <section id="overview" aria-labelledby="h-overview">
+      <div class="prose">
+        <h2 id="h-overview">한눈에 보기</h2>
+        <p>프로젝트 저장소에 <code>AGENTS.md</code>와 <code>.engineering/</code> 폴더를 설치합니다. 에이전트는 세션을 시작할 때 <code>AGENTS.md</code>를 읽고, 작업마다 필요한 문서만 골라 읽은 뒤, 기계 검증을 통과해야 리뷰로 넘어가고, 끝나면 무엇을 왜 바꿨는지 시키지 않아도 기록합니다.</p>
+        <p>데몬이나 훅은 없습니다. 에이전트가 읽는 문서와, 그 결과물을 검사하는 <code>harness.py lint</code>가 전부입니다.</p>
+        <p>이 구성은 세 가지 공개된 아이디어를 조합했습니다. 아래 그림은 어떤 아이디어가 어떤 파일이 되었는지 보여 줍니다.</p>
+      </div>
+      <figure>
+        <div class="scroll w880">
+          <svg viewBox="0 0 880 380" role="img" aria-labelledby="t-src d-src">
+            <title id="t-src">세 원본 아이디어와 Harness 파일의 대응</title>
+            <desc id="d-src">OpenAI Harness Engineering은 AGENTS.md, HARNESS.md, harness.py가 되었고, Google Engineering Practices는 REVIEW.md가, Karpathy의 LLM Wiki는 WIKI.md가 되었다.</desc>
+            <!-- sources -->
+            <rect class="d-fill" x="20" y="30" width="270" height="96" rx="8"/>
+            <text class="d-t" x="36" y="56">OpenAI — Harness Engineering</text>
+            <text class="d-s" x="36" y="80">짧은 AGENTS.md는 지도, 상세는 저장소에</text>
+            <text class="d-s" x="36" y="98">계획·기술 부채의 version 관리</text>
+            <text class="d-s" x="36" y="116">문서와 invariant의 기계 검사</text>
+
+            <rect class="d-fill" x="20" y="160" width="270" height="96" rx="8"/>
+            <text class="d-t" x="36" y="186">Google Engineering Practices</text>
+            <text class="d-s" x="36" y="210">code health 중심의 리뷰 기준</text>
+            <text class="d-s" x="36" y="228">작은 self-contained change</text>
+            <text class="d-s" x="36" y="246">design → … → broader context 순서</text>
+
+            <rect class="d-fill" x="20" y="275" width="270" height="86" rx="8"/>
+            <text class="d-t" x="36" y="301">Karpathy — LLM Wiki</text>
+            <text class="d-s" x="36" y="325">불변 Raw + 파생 Wiki + Schema</text>
+            <text class="d-s" x="36" y="343">Ingest / Query / Lint, index.md, log.md</text>
+
+            <!-- targets -->
+            <rect class="d-central" x="560" y="20" width="300" height="46" rx="6"/>
+            <text class="d-t d-m" x="576" y="40">AGENTS.md</text>
+            <text class="d-s" x="576" y="58">매 작업의 최소 계약 (지도)</text>
+            <rect class="d-central" x="560" y="74" width="300" height="46" rx="6"/>
+            <text class="d-t d-m" x="576" y="94">HARNESS.md</text>
+            <text class="d-s" x="576" y="112">type별 규칙, 위험도, 계획, 검증, 기록, 권위</text>
+            <rect class="d-central" x="560" y="128" width="300" height="46" rx="6"/>
+            <text class="d-t d-m" x="576" y="148">harness.py</text>
+            <text class="d-s" x="576" y="166">install과 lint</text>
+
+            <rect class="d-central" x="560" y="185" width="300" height="46" rx="6"/>
+            <text class="d-t d-m" x="576" y="205">REVIEW.md</text>
+            <text class="d-s" x="576" y="223">self / engineering / architecture 리뷰</text>
+
+            <rect class="d-central" x="560" y="295" width="300" height="46" rx="6"/>
+            <text class="d-t d-m" x="576" y="315">WIKI.md</text>
+            <text class="d-s" x="576" y="333">LLM Wiki 계약 (raw, page, gate)</text>
+
+            <!-- edges -->
+            <path class="d-edge-c" marker-end="url(#a-c)" d="M290,78 C420,78 430,43 556,43"/>
+            <path class="d-edge-c" marker-end="url(#a-c)" d="M290,78 C420,78 430,97 556,97"/>
+            <path class="d-edge-c" marker-end="url(#a-c)" d="M290,78 C420,78 430,151 556,151"/>
+            <path class="d-edge-c" marker-end="url(#a-c)" d="M290,208 C420,208 430,208 556,208"/>
+            <path class="d-edge-c" marker-end="url(#a-c)" d="M290,318 C420,318 430,318 556,318"/>
+          </svg>
+        </div>
+        <figcaption>오른쪽 파일은 모두 <code>.engineering/team/</code>(또는 그 원본에서 복사되는 root <code>AGENTS.md</code>)에 있습니다.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>원본에 없고 이 Harness가 직접 설계한 것도 있습니다.</p>
+        <ul>
+          <li>위험도 3단계(S0, S1, S2)</li>
+          <li>정보 종류마다 다른 권위자(예: 현재 동작은 live code, 명령은 <code>COMMANDS.md</code>)</li>
+          <li>Wiki promotion gate(검증되지 않은 내용이 Wiki를 오염시키지 않게)</li>
+          <li>troubleshooting과 development 기록의 자동 작성</li>
+          <li>재시도 3회 상한</li>
+          <li><code>src/</code>를 Wiki의 raw 원본으로 취급하지 않는 것</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="installed" aria-labelledby="h-installed">
+      <div class="prose">
+        <h2 id="h-installed">무엇이 설치되나</h2>
+        <p>설치되는 파일은 소유자가 둘로 나뉩니다. 팀 전체가 공유하는 <strong>중앙 소유</strong> 파일은 설치할 때마다 새 버전으로 통째로 바뀌고, 프로젝트에서는 읽기만 합니다. 프로젝트가 채워 가는 <strong>프로젝트 소유</strong> 파일은 처음 한 번 틀만 놓이고, 이후 설치는 없는 파일만 추가할 뿐 기존 내용을 건드리지 않습니다.</p>
+      </div>
+      <div class="tree" role="group" aria-label="설치되는 디렉터리 구조: 중앙 소유와 프로젝트 소유">
+        <div class="zone central">
+          <h3>중앙 소유: install이 교체</h3>
+          <p>프로젝트에서 고치면 다음 설치 때 사라지고, lint가 error로 잡습니다.</p>
+          <ul class="files">
+            <li><code>AGENTS.md</code><span class="why">에이전트 진입점. 지도, 작업 절차, Coding Rules 13개</span></li>
+            <li><code>CLAUDE.md</code><span class="why"><code>@AGENTS.md</code>를 불러오는 Claude Code용 adapter (<code>--no-claude</code>면 설치 안 함)</span></li>
+            <li><code>.engineering/team/</code><span class="why">통째로 교체되는 snapshot, 읽기 전용</span>
+              <ul class="files sub">
+                <li><code>HARNESS.md</code><span class="why">type별 규칙, 위험도, 계획, 검증, 기록, 권위</span></li>
+                <li><code>REVIEW.md</code><span class="why">self / engineering(4.1~4.10) / architecture 리뷰와 rework loop</span></li>
+                <li><code>WIKI.md</code><span class="why">LLM Wiki 계약 (raw, page, promotion gate, ingest/query/lint)</span></li>
+                <li><code>harness.py</code><span class="why">install과 lint. snapshot에 들어 있어 프로젝트 CI에서 바로 실행</span></li>
+                <li><code>adapters/</code><span class="why"><code>AGENTS.md</code>, <code>CLAUDE.md</code>의 원본</span></li>
+                <li><code>templates/</code><span class="why">프로젝트 문서의 초기 틀(<code>seed/</code>)과 <code>EXEC-PLAN.md</code></span></li>
+                <li><code>VERSION.md</code><span class="why">버전, 이력, migration</span></li>
+                <li><code>INSTALLATION.yml</code><span class="why">install이 쓰는 설치 정보: 버전, 원본 revision, 시각, adapter</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="zone project">
+          <h3>프로젝트 소유: 덮어쓰지 않음</h3>
+          <p>install은 없는 파일만 추가합니다. 내용은 프로젝트가 사실로 채웁니다.</p>
+          <ul class="files">
+            <li><code>.engineering/project/</code>
+              <ul class="files sub">
+                <li><code>STACK.md</code><span class="why">실제 지원·검증된 기술과 version</span></li>
+                <li><code>ARCHITECTURE.md</code><span class="why">의도된 책임, 의존 방향, invariant</span></li>
+                <li><code>CONVENTIONS.md</code><span class="why">code가 실제로 따르는 관례와 본보기 파일</span></li>
+                <li><code>COMMANDS.md</code><span class="why">검증 명령의 유일한 권위. 실행해 성공한 명령만</span></li>
+                <li><code>CONSTRAINTS.md</code><span class="why">어기면 실제 위험이 생기는 제약과 승인된 예외</span></li>
+                <li><code>TROUBLESHOOTING.md</code><span class="why"><code>TS-*</code> 항목 누적</span></li>
+                <li><code>DEVELOPMENT-LOG.md</code><span class="why"><code>DEV-*</code> 항목 누적</span></li>
+                <li><code>AGENT-NOTES.md</code><span class="why">이 프로젝트에서만 AI가 지킬 규칙</span></li>
+              </ul>
+            </li>
+            <li><code>.engineering/plans/</code>
+              <ul class="files sub">
+                <li><code>active/</code>, <code>completed/</code><span class="why">S2 작업의 ExecPlan, 진행 중과 완료</span></li>
+                <li><code>TECH-DEBT.md</code><span class="why">작업 범위 밖에서 발견한 문제</span></li>
+              </ul>
+            </li>
+            <li><code>.engineering/llm-wiki/</code>
+              <ul class="files sub">
+                <li><code>raw/MANIFEST.md</code><span class="why">불변 원본의 등록부 (sha256 포함)</span></li>
+                <li><code>wiki/index.md</code>, <code>wiki/log.md</code><span class="why">page 목록과 append-only 변경 이력</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="prose">
+        <p>에이전트가 매 작업에 읽는 것은 <code>AGENTS.md</code>와 <code>COMMANDS.md</code>, <code>AGENT-NOTES.md</code>뿐입니다. 나머지는 작업이 건드리는 것만 엽니다. S0 작업은 team 문서를 열 필요가 없습니다.</p>
+        <p>설치 직후 project 문서는 <code>{{…}}</code> placeholder가 남은 틀입니다. 프로젝트 루트에서 에이전트에게 이렇게 요청해 채웁니다.</p>
+      </div>
+      <div class="code"><pre><code>현재 코드와 설정 파일을 근거로 .engineering/project 문서를 채워줘.
+확인할 수 없는 값은 추측하지 말고 UNVERIFIED로 남겨줘.
+COMMANDS.md에는 실제로 실행해 성공한 명령만 적어줘.</code></pre></div>
+      <p class="prose">frontend와 backend가 한 저장소에 있으면 한 번만 설치하고, <code>COMMANDS.md</code>에 명령별 작업 디렉터리를 적습니다.</p>
+    </section>
+
+    <!-- 3 -->
+    <section id="flow" aria-labelledby="h-flow">
+      <div class="prose">
+        <h2 id="h-flow">에이전트가 작업 하나를 처리하는 흐름</h2>
+        <p>모든 작업은 같은 선로를 지납니다. 핵심은 가운데의 관문입니다. lint, test, build처럼 기계가 판정하는 검증(deterministic verify)을 통과하기 전에는 사람이 읽듯 판단하는 리뷰(semantic review)로 넘어가지 않습니다. 설명되지 않은 실패를 안고 다음 단계로 가지 않습니다.</p>
+      </div>
+      <figure>
+        <div class="scroll w960">
+          <svg viewBox="0 0 960 545" role="img" aria-labelledby="t-flow d-flow">
+            <title id="t-flow">작업 lifecycle: Understand에서 Complete까지</title>
+            <desc id="d-flow">Understand, Route, Minimal Context, Plan, Implement 다음 Deterministic Verify가 있고, 통과해야 Semantic Review로 간다. finding이 있으면 Rework 후 영향받은 검증을 다시 실행한다. 같은 failure에 수정 3회 실패하면 멈추고 TS 항목을 blocked로 남겨 escalate한다. 목표 달성이 불가능하다는 증거가 나오면 즉시 blocked. 같은 finding이 3회 해소되지 않으면 escalate. 리뷰가 끝나면 Record, Complete.</desc>
+
+            <!-- row 1 -->
+            <g>
+              <rect class="d-box" x="20" y="30" width="160" height="62" rx="8"/>
+              <text class="d-t" x="36" y="56">Understand</text>
+              <text class="d-s" x="36" y="78">결과·범위·보존할 동작</text>
+              <rect class="d-box" x="210" y="30" width="160" height="62" rx="8"/>
+              <text class="d-t" x="226" y="56">Route</text>
+              <text class="d-s" x="226" y="78">type과 risk 분류</text>
+              <rect class="d-box" x="400" y="30" width="160" height="62" rx="8"/>
+              <text class="d-t" x="416" y="56">Minimal Context</text>
+              <text class="d-s" x="416" y="78">필요한 문서만 읽기</text>
+              <rect class="d-box" x="590" y="30" width="160" height="62" rx="8"/>
+              <text class="d-t" x="606" y="56">Plan</text>
+              <text class="d-s" x="606" y="78">tier에 맞는 깊이</text>
+              <rect class="d-box" x="780" y="30" width="160" height="62" rx="8"/>
+              <text class="d-t" x="796" y="56">Implement</text>
+              <text class="d-s" x="796" y="78">Coding Rules 13개</text>
+              <path class="d-track" marker-end="url(#a-track)" d="M180,61 H204"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M370,61 H394"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M560,61 H584"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M750,61 H774"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M860,92 V140 H110 V200"/>
+            </g>
+
+            <!-- row 2 -->
+            <rect class="d-box" x="20" y="208" width="200" height="64" rx="8"/>
+            <text class="d-t" x="36" y="234">Deterministic Verify</text>
+            <text class="d-s" x="36" y="256">COMMANDS.md의 명령 실행</text>
+
+            <path class="d-edge-g" d="M220,240 H245"/>
+            <polygon class="d-gate" points="275,206 309,240 275,274 241,240"/>
+            <text class="d-t" x="275" y="245" text-anchor="middle">통과?</text>
+            <text class="d-s d-g" x="275" y="196" text-anchor="middle" style="font-weight:700">관문</text>
+            <path class="d-edge-g" marker-end="url(#a-gate)" d="M309,240 H334"/>
+            <text class="d-s" x="316" y="228">예</text>
+
+            <rect class="d-box" x="340" y="208" width="190" height="64" rx="8"/>
+            <text class="d-t" x="356" y="234">Semantic Review</text>
+            <text class="d-s" x="356" y="256">REVIEW.md, tier만큼</text>
+            <path class="d-track" marker-end="url(#a-track)" d="M530,240 H574"/>
+            <text class="d-s" x="552" y="198" text-anchor="middle">blocker 없음</text>
+
+            <rect class="d-box" x="580" y="208" width="170" height="64" rx="8"/>
+            <text class="d-t" x="596" y="234">Record</text>
+            <text class="d-s" x="596" y="256">DEV-* / TS-* 작성</text>
+            <path class="d-track" marker-end="url(#a-track)" d="M750,240 H784"/>
+
+            <rect class="d-project" x="790" y="208" width="150" height="64" rx="8"/>
+            <text class="d-t" x="806" y="234">Complete</text>
+            <text class="d-s" x="806" y="256">Gate 확인 후 보고</text>
+
+            <!-- rework loop -->
+            <path class="d-edge" marker-end="url(#a-ink)" d="M435,272 V326"/>
+            <text class="d-s" x="443" y="304">finding 있음</text>
+            <rect class="d-box" x="340" y="332" width="190" height="58" rx="8"/>
+            <text class="d-t" x="356" y="356">Rework</text>
+            <text class="d-s" x="356" y="377">blocker 수정, question 답변</text>
+            <path class="d-edge" marker-end="url(#a-ink)" d="M340,361 H185 V278"/>
+            <text class="d-s" x="196" y="352">영향받은 검증 재실행</text>
+
+            <path class="d-edge-g d-dash" marker-end="url(#a-gate)" d="M530,361 H584"/>
+            <rect class="d-gate" x="590" y="332" width="350" height="58" rx="8" style="stroke-width:1.6"/>
+            <text class="d-t" x="606" y="356">같은 finding이 3회 돌아도 미해소</text>
+            <text class="d-s" x="606" y="377">blocker면 escalate, 아니면 근거와 함께 follow-up</text>
+
+            <!-- stops from verify -->
+            <path class="d-edge-r" marker-end="url(#a-stop)" d="M50,272 V444"/>
+            <text class="d-s d-r" x="58" y="300" style="font-weight:700">실패</text>
+            <path class="d-edge-r" marker-end="url(#a-stop)" d="M120,272 V420 H470 V444"/>
+            <text class="d-s d-r" x="200" y="412" style="font-weight:700">달성 불가 증거</text>
+
+            <rect class="d-stop" x="20" y="450" width="300" height="74" rx="8"/>
+            <text class="d-t" x="36" y="476">같은 failure에 수정 3회 실패</text>
+            <text class="d-s" x="36" y="497">멈춘다. TS-* 항목을 blocked로 남기고</text>
+            <text class="d-s" x="36" y="514">가설·시도·결과를 정리해 escalate</text>
+
+            <rect class="d-stop" x="340" y="450" width="300" height="74" rx="8"/>
+            <text class="d-t" x="356" y="476">목표를 달성할 수 없다는 증거</text>
+            <text class="d-s" x="356" y="497">횟수와 무관하게 즉시 멈추고 blocked 기록</text>
+            <text class="d-s" x="356" y="514">check를 통과시키려고 contract를 깨지 않는다</text>
+          </svg>
+        </div>
+        <figcaption>굵은 선이 정상 경로, 빨간 상자가 멈추는 지점입니다. 검증이 실패하면 고친 뒤 영향받은 단계부터 다시 실행하고, 같은 failure에 대한 수정 시도 횟수를 셉니다. 새 증거가 실패의 분류(code 결함, 환경, 알려진 flake, 무관한 기존 실패)를 바꿀 때만 3회 횟수를 다시 셉니다.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>단계마다 하는 일</h3>
+        <ol>
+          <li><strong>Understand</strong>: 원하는 결과, 범위, 하지 않을 것, 유지할 동작을 말로 정합니다.</li>
+          <li><strong>Route</strong>: 작업 종류 하나와 위험도 하나를 고릅니다. BUGFIX이거나 예상치 못한 실패면 <code>TROUBLESHOOTING.md</code>부터 검색합니다.</li>
+          <li><strong>Minimal Context</strong>: <code>COMMANDS.md</code>, <code>AGENT-NOTES.md</code>와 작업이 건드리는 project 문서만 읽고, 바꾸기 전에 현재 code와 test를 확인합니다.</li>
+          <li><strong>Plan</strong>: S0는 머릿속으로, S1은 검증 가능한 3~7단계로, S2는 <code>.engineering/plans/active/</code>에 ExecPlan 파일로 씁니다.</li>
+          <li><strong>Implement</strong>: <code>AGENTS.md</code>의 Coding Rules 13개를 따릅니다. 범위 밖에서 본 문제는 고치지 않고 <code>TECH-DEBT.md</code>에 적습니다.</li>
+          <li><strong>Deterministic Verify</strong>: 싼 검사부터 실행합니다. format check, lint, typecheck/compile, targeted test, related suite, build/package, contract/migration/security, operational/UI 순입니다. 프로젝트에 없는 단계는 <code>not applicable</code>로 적습니다.</li>
+          <li><strong>Semantic Review</strong>와 <strong>Rework</strong>: tier에 맞춰 <code>REVIEW.md</code>를 적용합니다. finding을 고치면 처음의 pass 결과를 재사용하지 않고 영향받은 검증을 다시 돌립니다.</li>
+          <li><strong>Record</strong>: 조건에 맞으면 <code>DEV-*</code>, <code>TS-*</code> 항목을 씁니다.</li>
+          <li><strong>Complete</strong>: Completion Gate를 확인하고 무엇을, 왜 바꿨는지, 실제로 실행한 검증, 적용한 리뷰, 항목 ID, 실행하지 못한 검사, 위험과 후속 작업을 보고합니다.</li>
+        </ol>
+        <div class="note stop">
+          <p>실행하지 않은 test를 "통과함"이라고 보고하거나, 일부 test의 성공을 전체의 성공으로 넓히거나, build 성공을 동작 검증으로 대신하는 것은 금지되어 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="risk" aria-labelledby="h-risk">
+      <div class="prose">
+        <h2 id="h-risk">위험도 S0 / S1 / S2</h2>
+        <p>위험도(risk tier)는 이 작업을 <em>얼마나 깊게</em> 할지 정합니다. 바뀐 줄 수가 아니라, 실패했을 때의 영향과 되돌리기 쉬운 정도로 판단합니다. 애매하면 한 단계 올립니다. 모델의 확신은 tier를 낮추는 근거가 되지 못하고, 낮추려면 새 증거가 필요합니다.</p>
+      </div>
+      <div class="table-wrap" role="region" aria-label="위험도별 비교 표" tabindex="0">
+        <table>
+          <caption class="muted" style="caption-side:bottom;text-align:left;padding:0.6rem 0.85rem;font-size:0.88rem">출처: <code>AGENTS.md</code> Every Task와 Workflow, <code>HARNESS.md</code> 3~4절, <code>REVIEW.md</code> 표</caption>
+          <thead>
+            <tr><th scope="col">Tier</th><th scope="col">무엇이 해당하나</th><th scope="col">계획</th><th scope="col">기계 검증</th><th scope="col">리뷰</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">S0 <span class="depth" aria-hidden="true"><i class="on"></i><i></i><i></i></span></th>
+              <td>한 곳에 국한되고, 동작이 바뀌지 않거나 쉽게 확인되며, 되돌리기 쉬움</td>
+              <td>계획 파일 없음 (머릿속)</td>
+              <td>targeted check</td>
+              <td>전체 diff의 self review (<code>REVIEW.md</code> 3절)</td>
+            </tr>
+            <tr>
+              <th scope="row">S1 <span class="depth" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span></th>
+              <td>일반적인 동작 변경, 또는 한 component 안의 여러 파일 변경. <strong>기존 contract와 호환되는 순수 추가는 S1</strong></td>
+              <td>검증 가능한 3~7단계</td>
+              <td>lint/typecheck + targeted + 관련 test</td>
+              <td>self review + <code>REVIEW.md</code> 4.1~4.10</td>
+            </tr>
+            <tr>
+              <th scope="row">S2 <span class="depth" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></th>
+              <td>architecture 경계, 기존 public contract·schema·config의 변경이나 제거, data migration·삭제, auth·secret·개인정보·결제, 동시성, 여러 도메인에 걸친 변경, 자동 검증이 약한 큰 변경</td>
+              <td><code>.engineering/plans/active/</code>에 ExecPlan을 구현 <strong>전에</strong> 작성</td>
+              <td>S1 + contract/migration/rollback 검사</td>
+              <td>S1 + architecture review (<code>REVIEW.md</code> 5절)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <h3>판단할 때 자주 걸리는 부분</h3>
+        <ul>
+          <li>한 줄 변경이어도 설정 기본값, SQL 범위, 인증 조건을 바꾸면 S0가 아닙니다.</li>
+          <li>자동 검증이 약하면 한 단계 올립니다.</li>
+          <li>작업 중 계획에 없던 schema/contract 변경, 새 외부 dependency, 동작을 보호하지 못하는 test, 범위의 큰 증가, 수동 데이터 정정이 나오면 멈추고 tier와 계획을 다시 정합니다.</li>
+          <li>S2는 거대한 변경 하나가 아니라 각각 build와 test가 통과하는 작은 단계 여러 개를 뜻합니다.</li>
+        </ul>
+        <p>적용한 리뷰는 <code>DEVELOPMENT-LOG.md</code> 항목의 <code>review:</code>에 <code>self</code>, <code>engineering</code>, <code>architecture</code> 중 실제로 한 것만 적습니다. engineering review는 Google Engineering Practices의 순서를 따라 4.1 Design, 4.2 Functionality, 4.3 Complexity, 4.4 Tests, 4.5 Naming, 4.6 Comments, 4.7 Style and Consistency, 4.8 Documentation, 4.9 Every Meaningful Line, 4.10 Broader Context를 차례로 봅니다.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="types" aria-labelledby="h-types">
+      <div class="prose">
+        <h2 id="h-types">작업 종류 6가지</h2>
+        <p>작업 종류(task type)는 <em>무엇을</em> 하는지, 위험도는 <em>얼마나 깊게</em> 하는지입니다. 둘은 따로 정합니다. 여러 종류가 섞이면 사용자가 원하는 결과를 기준으로 하나를 고르고, 따로 리뷰할 수 있는 부분은 별도 변경으로 나눕니다. 작업 중 새 사실이 나오면 다시 분류해도 됩니다.</p>
+      </div>
+      <div class="types">
+        <article class="type">
+          <h3>FEATURE</h3>
+          <p class="when">전에 없던 관찰 가능한 동작을 추가</p>
+          <ul>
+            <li>입력, 출력, 오류, 보존할 동작을 먼저 정의</li>
+            <li>대표 성공 경우와 핵심 edge/failure를 test로 보호</li>
+          </ul>
+          <p class="no">금지: 추측성 옵션, 요구에 없는 abstraction</p>
+        </article>
+        <article class="type">
+          <h3>BUGFIX</h3>
+          <p class="when">기대 동작과 실제 동작의 차이를 수정</p>
+          <ul>
+            <li><code>TROUBLESHOOTING.md</code>를 먼저 검색하고 재현</li>
+            <li>고치기 전에 실패하는 regression test를 만든 뒤, 확인된 원인만 수정</li>
+          </ul>
+          <p class="no">금지: 재현 없이 추측으로 수정, 오류 메시지만 없애기</p>
+        </article>
+        <article class="type">
+          <h3>REFACTOR</h3>
+          <p class="when">외부 동작은 그대로, 구조만 개선</p>
+          <ul>
+            <li>보존할 동작을 test로 고정한 뒤 시작</li>
+            <li>기계적 rename/move와 의미 있는 구조 변경을 분리</li>
+          </ul>
+          <p class="no">금지: 동작 변경 섞기. 버그를 찾으면 별도 BUGFIX로</p>
+        </article>
+        <article class="type">
+          <h3>ARCHITECTURE</h3>
+          <p class="when">경계, 의존 방향, public contract, persistence, topology 변경</p>
+          <ul>
+            <li>기본이 S2. 대안(작은 local change, 제안안, 안 바꿀 때의 비용)을 비교</li>
+            <li>protect → expand → migrate → contract 순서로 나누고 rollback을 설계</li>
+          </ul>
+          <p class="no">금지: "확장성"만을 근거로 도입, rollback을 <code>git revert</code> 한 줄로 끝내기</p>
+        </article>
+        <article class="type">
+          <h3>TEST</h3>
+          <p class="when">production code는 그대로, test만 변경</p>
+          <ul>
+            <li>어떤 잘못된 동작을 잡을지 한 문장으로 쓰기</li>
+            <li>수정을 빼면 실패하는지로 test가 결함에 민감함을 증명</li>
+          </ul>
+          <p class="no">금지: test를 통과시키려고 production 수정, sleep·재시도로 flake 숨기기</p>
+        </article>
+        <article class="type">
+          <h3>DOC</h3>
+          <p class="when">runtime 변경 없이 문서만 변경</p>
+          <ul>
+            <li>code, 명령, 승인된 원본에서 사실을 직접 확인</li>
+            <li>새 문서보다 기존 문서 갱신을 우선하고, 링크와 예시 명령을 검증</li>
+          </ul>
+          <p class="no">금지: 다른 요약 문서만 보고 canonical 문서 고치기</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="records" aria-labelledby="h-records">
+      <div class="prose">
+        <h2 id="h-records">기록</h2>
+        <p>Git은 <em>무엇이</em> 바뀌었는지를 남깁니다. 이 기록은 <em>왜</em> 바꿨고 <em>무엇으로</em> 확인했는지를 남깁니다. 에이전트는 두 기록 모두 요청을 기다리지 않고 씁니다. secret, credential, 개인정보, 긴 원본 로그는 적지 않습니다.</p>
+      </div>
+      <div class="rec">
+        <div>
+          <h3><code>DEV-*</code> 개발 기록</h3>
+          <p class="file"><code>.engineering/project/DEVELOPMENT-LOG.md</code>, 구현과 검증이 끝난 뒤 완료 보고 전에</p>
+          <h4>쓰는 경우</h4>
+          <ul>
+            <li>사용자에게 보이는 동작의 추가·변경, 버그 수정</li>
+            <li>단순하지 않은 리팩터링</li>
+            <li>architecture·contract·data model 변경</li>
+            <li>build·test·배포·개발 환경의 의미 있는 변경, 핵심 dependency version 변경</li>
+          </ul>
+          <h4>쓰지 않는 경우</h4>
+          <ul class="skipit">
+            <li>오탈자·공백 정리, project 문서 채우기, Wiki 편집</li>
+            <li>생성 파일 재생성, 폐기된 실험</li>
+            <li>같은 작업의 작은 후속 수정은 새 ID 없이 기존 항목에 덧붙임</li>
+          </ul>
+        </div>
+        <div>
+          <h3><code>TS-*</code> 문제 해결 기록</h3>
+          <p class="file"><code>.engineering/project/TROUBLESHOOTING.md</code>, 조건을 확인한 시점에 <code>investigating</code>으로 열기</p>
+          <h4>쓰는 경우 (하나라도)</h4>
+          <ul>
+            <li>원인을 찾는 데 두 단계 이상의 의도적 진단이 필요</li>
+            <li>같은 증상이 반복되었거나 기존 항목과 일치</li>
+            <li>원인이 환경, 설정, dependency, build 도구, CI, 외부 연동</li>
+            <li>비직관적 workaround나 프로젝트 고유 지식이 필요</li>
+            <li>작업이 <code>blocked</code> 또는 미해결로 끝남</li>
+            <li>사용자에게 보이는 장애, 보안·데이터 무결성 위험</li>
+          </ul>
+          <h4>쓰지 않는 경우</h4>
+          <ul class="skipit">
+            <li>바로 고친 오탈자·syntax error, TDD의 의도된 첫 실패</li>
+            <li>1회성 formatter 수정, 반복되지 않은 일시적 network timeout</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prose">
+        <p><code>DEV-*</code> 항목에는 <code>risk:</code>와 <code>review:</code>가 반드시 있어야 합니다. lint는 <code>risk:</code>가 없거나 <code>S0</code>/<code>S1</code>/<code>S2</code>가 아니면 error, S1/S2 항목의 <code>review:</code>에 <code>engineering</code>이 없으면 error를 냅니다. 실행하지 않은 검증은 <code>not_run</code>과 이유를 적고, version은 manifest나 tag에서 읽되 없으면 <code>unversioned</code>로 둡니다. 문제를 해결한 변경이면 <code>TS-*</code>와 <code>DEV-*</code>가 서로를 가리킵니다.</p>
+        <p class="example-label">예시 항목입니다. 형식은 seed template 그대로이고, 내용은 설명을 위한 가상의 프로젝트입니다.</p>
+      </div>
+      <div class="code"><pre><code>## [DEV-20261203-001] 지식 뷰어에 그래프 탐색 화면 추가
+
+- date: 2026-12-03
+- type: feature
+- risk: S1
+- review: self, engineering
+- version: unversioned
+- component: viewer/graph
+- why: 문서 사이의 연결을 목록으로만 볼 수 있어 관련 문서를 찾기 어려웠다
+- what: 그래프 탐색 화면 추가. 기존 목록 화면과 API contract는 변경 없음
+- verify: `npm run lint` → passed, `npm test -- graph` → passed, `npm run build` → passed
+- links: none
+- follow-up: 노드 수가 많을 때의 렌더링 성능은 측정하지 않음</code></pre></div>
+      <div class="code"><pre><code>## [TS-20261203-001] CI에서만 날짜 경계 test가 실패
+
+- status: resolved
+- component: src/report/period
+- environment: ci
+- signature: expected 2026-12-01 but got 2026-11-30
+- 무엇을: 월초 집계 test가 local에서는 통과하고 CI에서만 실패
+- 언제·어디서: 자정 전후 CI 실행에서 탐지
+- 왜: test가 실행 환경의 timezone에 의존. CI runner는 UTC
+- 어떻게: test에서 clock과 timezone을 고정
+- 검증: `npm test -- period` → passed (TZ=UTC, TZ=Asia/Seoul 모두)
+- 재발 방지: timezone을 고정하는 test helper 추가
+- links: DEV-20261203-002
+
+### 진단 기록
+
+- 2026-12-03 — 가설: timezone 차이. TZ=UTC로 local 재실행해 같은 실패 재현, 원인 확정</code></pre></div>
+      <p class="prose muted">TS 항목의 status는 <code>investigating</code>, <code>mitigated</code>, <code>monitoring</code>, <code>resolved</code>, <code>blocked</code> 중 하나입니다. <code>resolved</code>는 실제 검증 증거가 있을 때만 쓰고, code는 고쳤지만 데이터나 환경이 아직 복구되지 않았으면 <code>mitigated</code>입니다.</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="wiki" aria-labelledby="h-wiki">
+      <div class="prose">
+        <h2 id="h-wiki">LLM Wiki</h2>
+        <p>LLM Wiki는 질문할 때마다 원문에서 답을 다시 조립하는 대신, 검증된 지식을 서로 연결된 Markdown page로 쌓아 두는 곳입니다. 원본(raw)은 절대 고치지 않고, page는 반드시 근거(sources)를 가리킵니다. Wiki 갱신은 작업 완료의 의무가 아니며, 처음에 비어 있는 것이 정상입니다.</p>
+      </div>
+      <figure>
+        <div class="scroll w900">
+          <svg viewBox="0 0 920 470" role="img" aria-labelledby="t-wiki d-wiki">
+            <title id="t-wiki">LLM Wiki 구조: raw, promotion gate, wiki page와 Ingest, Query, Lint</title>
+            <desc id="d-wiki">작업에서 얻은 지식은 네 조건을 모두 만족해야 promotion gate를 통과해 wiki page가 된다. 하나라도 아니면 다른 목적지로 간다. raw 폴더의 원본은 불변이고 MANIFEST.md에 sha256과 함께 등록된다. page는 sources로 SRC ID를 인용한다. Ingest는 raw를 추가하고 page, index, log를 갱신한다. Query는 index.md에서 시작한다. harness.py lint가 기계 검사를 한다.</desc>
+
+            <rect class="d-box" x="20" y="40" width="210" height="70" rx="8"/>
+            <text class="d-t" x="36" y="68">작업에서 얻은 지식</text>
+            <text class="d-s" x="36" y="90">결정, 제약, 근본 원인, 패턴</text>
+            <path class="d-edge" marker-end="url(#a-ink)" d="M230,75 H264"/>
+
+            <rect class="d-gate" x="270" y="20" width="270" height="160" rx="8"/>
+            <text class="d-tl" x="286" y="48">Promotion gate</text>
+            <text class="d-s" x="286" y="70">네 가지가 모두 참일 때만</text>
+            <text class="d-s" x="286" y="96">1. 여러 작업에서 다시 쓰일 가능성</text>
+            <text class="d-s" x="286" y="116">2. 이 프로젝트 고유의 지식</text>
+            <text class="d-s" x="286" y="136">3. 원문·code·test·실행 결과로 근거 연결</text>
+            <text class="d-s" x="286" y="156">4. 작업이 끝난 뒤에도 유효</text>
+
+            <path class="d-edge-g" marker-end="url(#a-gate)" d="M540,100 H594"/>
+            <text class="d-s d-g" x="548" y="92" style="font-weight:700">통과</text>
+
+            <path class="d-edge-r" marker-end="url(#a-stop)" d="M300,180 V206 H236"/>
+            <text class="d-s d-r" x="308" y="200" style="font-weight:700">하나라도 아니면</text>
+            <rect class="d-box" x="20" y="150" width="216" height="110" rx="8"/>
+            <text class="d-t" x="36" y="174">Wiki에 쓰지 않음</text>
+            <text class="d-s" x="36" y="196">project 문서, TROUBLESHOOTING,</text>
+            <text class="d-s" x="36" y="214">DEVELOPMENT-LOG, TECH-DEBT,</text>
+            <text class="d-s" x="36" y="232">또는 저장하지 않음</text>
+            <text class="d-s" x="36" y="250">(HARNESS.md 9절)</text>
+
+            <!-- wiki container -->
+            <rect class="d-project" x="600" y="20" width="300" height="262" rx="10" style="fill-opacity:0.6"/>
+            <text class="d-tl d-m" x="616" y="46">wiki/</text>
+            <text class="d-s" x="680" y="46">에이전트가 쓰는 파생 지식</text>
+            <rect class="d-box" x="616" y="60" width="268" height="52" rx="6"/>
+            <text class="d-t d-m" x="630" y="82">index.md</text>
+            <text class="d-s" x="630" y="101">현재 page 목록. Query의 시작점</text>
+            <rect class="d-box" x="616" y="122" width="268" height="52" rx="6"/>
+            <text class="d-t d-m" x="630" y="144">log.md</text>
+            <text class="d-s" x="630" y="163">언제 왜 바뀌었는지. append-only</text>
+            <rect class="d-box" x="616" y="184" width="268" height="84" rx="6"/>
+            <text class="d-t d-m" x="630" y="206">&lt;page&gt;.md</text>
+            <text class="d-s" x="630" y="225">한 page에 한 주제. front matter:</text>
+            <text class="d-s d-m" x="630" y="243">type, status, updated, sources</text>
+            <text class="d-s" x="630" y="260">sources가 비면 안 됨</text>
+
+            <!-- raw container -->
+            <rect class="d-central" x="20" y="300" width="420" height="150" rx="10" style="fill-opacity:0.6"/>
+            <text class="d-tl d-m" x="36" y="326">raw/</text>
+            <text class="d-s" x="90" y="326">승인된 원본 snapshot. 기존 파일은 불변</text>
+            <rect class="d-box" x="36" y="340" width="388" height="52" rx="6"/>
+            <text class="d-t d-m" x="50" y="362">MANIFEST.md</text>
+            <text class="d-s" x="50" y="381">ID, path, origin, captured, sha256, status</text>
+            <text class="d-s" x="36" y="414">ID는 SRC-&lt;수집 연도&gt;-&lt;일련번호&gt;. 정정은 새 파일로 추가하고</text>
+            <text class="d-s" x="36" y="434">이전 행을 superseded로 표시한다</text>
+
+            <path class="d-edge-c" marker-end="url(#a-c)" d="M440,330 C540,330 560,250 612,235"/>
+            <text class="d-s d-c" x="452" y="352" style="font-weight:700">sources: SRC-2026-001</text>
+
+            <!-- lint box -->
+            <rect class="d-fill" x="640" y="300" width="260" height="150" rx="8"/>
+            <text class="d-t" x="656" y="324">harness.py lint (error)</text>
+            <text class="d-s" x="656" y="346">index.md에 없는 page</text>
+            <text class="d-s" x="656" y="366">sources가 없거나 빈 page</text>
+            <text class="d-s" x="656" y="386">MANIFEST에 없는 SRC ID</text>
+            <text class="d-s" x="656" y="406">존재하지 않는 code:/doc: 경로</text>
+            <text class="d-s" x="656" y="426">등록 안 됐거나 바뀐 raw (sha256)</text>
+          </svg>
+        </div>
+        <figcaption><code>src/</code>와 project canonical 문서는 raw가 아닙니다. 살아 있는 code와 현재 규칙에는 각자 권위자가 있고, Wiki는 그것들 사이의 관계와 근거를 쌓을 뿐 어떤 권위자도 override하지 못합니다.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>세 가지 operation</h3>
+        <p>모든 operation은 한 변경 안에서 page, <code>index.md</code>, <code>log.md</code>를 함께 갱신합니다.</p>
+        <ul>
+          <li><strong>Ingest</strong>(새 원본 받아들이기): 승인된 원본인지, 민감 정보가 없는지 확인합니다. <code>raw/</code>에 새 파일로 넣고 <code>MANIFEST.md</code>에 등록합니다(sha256은 lint 출력에서 얻을 수 있음). 핵심 주장을 기존 page와 대조해 보강, 모순 표시(<code>status: contradicted</code>), 새 page 중 하나로 처리합니다. 지금 따라야 할 규칙이 나오면 <code>CONSTRAINTS.md</code>에 추가를 제안만 하고 사용자의 결정을 기다립니다.</li>
+          <li><strong>Query</strong>(과거 지식 찾기): <code>index.md</code>에서 시작해 관련 page만 엽니다. page의 주장을 그대로 믿지 않고 <code>sources</code>를 따라가 현재 code·문서와 맞는지 확인하며, 낡았으면 <code>status: stale</code>로 바꿉니다. 답에는 page가 아니라 원 근거를 인용합니다.</li>
+          <li><strong>Lint</strong>(점검): 기계 검사는 위 그림의 다섯 항목이 error, 깨진 상대 링크가 warning입니다. 근거가 주장과 아직 맞는지, page끼리 모순되는지 같은 의미 검사는 사람이 요청할 때 합니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="commands" aria-labelledby="h-commands">
+      <div class="prose">
+        <h2 id="h-commands">설치·업데이트·검사</h2>
+        <p>설치와 업데이트는 같은 명령입니다. 몇 번을 실행해도 안전합니다.</p>
+        <h3>설치</h3>
+      </div>
+      <div class="code"><pre><code>git clone &lt;이 저장소&gt; ~/harness
+python ~/harness/.engineering/team/harness.py install --project /path/to/my-project</code></pre></div>
+      <div class="prose">
+        <p>Claude Code를 쓰지 않으면 <code>--no-claude</code>를 붙입니다. 그러면 <code>CLAUDE.md</code>는 관리하지 않습니다. backup 파일이 생길 수 있으니 프로젝트 <code>.gitignore</code>에 <code>*.harness-backup-*</code>를 추가해 두면 편합니다.</p>
+        <h3>업데이트</h3>
+      </div>
+      <div class="code"><pre><code>cd ~/harness &amp;&amp; git pull
+python ~/harness/.engineering/team/harness.py install --project /path/to/my-project</code></pre></div>
+      <p class="prose">0.7에서 올라오는 경우에도 install 한 번이면 되고, project 문서, plans, Wiki 내용은 보존됩니다. 0.8부터 쓰지 않는 <code>.engineering/plans/EXEC-PLAN.template.md</code>, <code>.engineering/llm-wiki/SCHEMA.md</code>, <code>.engineering/llm-wiki/schema/</code>는 install이 알려 주며 지워도 됩니다.</p>
+
+      <h3 class="prose">install이 하는 일</h3>
+      <figure>
+        <div class="scroll w900">
+          <svg viewBox="0 0 900 640" role="img" aria-labelledby="t-inst d-inst">
+            <title id="t-inst">harness.py install의 단계</title>
+            <desc id="d-inst">프로젝트 디렉터리 확인, 버전 비교와 downgrade 거부, 새 snapshot을 .team-new에 준비, team 폴더 교체와 실패 시 복구, adapter 교체와 backup, 없는 seed 파일만 추가, 옛 경로 안내, 완료 메시지.</desc>
+
+            <g>
+              <rect class="d-box" x="20" y="20" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="44">1. project 디렉터리 확인</text>
+              <text class="d-s" x="36" y="64">없거나 Harness 저장소 자신이면 중단</text>
+
+              <rect class="d-box" x="20" y="96" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="120">2. 버전 비교</text>
+              <text class="d-s" x="36" y="140">설치된 team/VERSION.md와 새 버전</text>
+              <path class="d-edge-r" marker-end="url(#a-stop)" d="M500,125 H546"/>
+              <rect class="d-stop" x="552" y="96" width="328" height="58" rx="8"/>
+              <text class="d-t" x="568" y="120">downgrade 거부</text>
+              <text class="d-s" x="568" y="140">설치된 버전이 더 높으면 아무것도 바꾸지 않음</text>
+
+              <rect class="d-central" x="20" y="172" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="196">3. 새 snapshot 준비</text>
+              <text class="d-s" x="36" y="216">.engineering/.team-new에 team/ 복사 + INSTALLATION.yml</text>
+
+              <rect class="d-central" x="20" y="248" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="272">4. snapshot 교체</text>
+              <text class="d-s" x="36" y="292">team/ → .team-old, .team-new → team/, .team-old 삭제</text>
+              <path class="d-edge" marker-end="url(#a-ink)" d="M500,277 H546"/>
+              <rect class="d-box" x="552" y="248" width="328" height="58" rx="8"/>
+              <text class="d-t" x="568" y="272">교체가 실패하면</text>
+              <text class="d-s" x="568" y="292">.team-old를 team/으로 되돌림</text>
+
+              <rect class="d-central" x="20" y="324" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="348">5. root adapter 교체</text>
+              <text class="d-s" x="36" y="368">AGENTS.md, CLAUDE.md (--no-claude면 AGENTS.md만)</text>
+              <path class="d-edge" marker-end="url(#a-ink)" d="M500,353 H546"/>
+              <rect class="d-box" x="552" y="324" width="328" height="74" rx="8"/>
+              <text class="d-t" x="568" y="348">내용이 같으면 그대로</text>
+              <text class="d-s" x="568" y="368">다르면 &lt;이름&gt;.harness-backup-&lt;timestamp&gt;로</text>
+              <text class="d-s" x="568" y="386">이전 내용을 남긴 뒤 교체</text>
+
+              <rect class="d-project" x="20" y="416" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="440">6. 없는 프로젝트 파일만 추가</text>
+              <text class="d-s" x="36" y="460">templates/seed에서 복사, plans/active·completed 생성</text>
+              <path class="d-edge" marker-end="url(#a-ink)" d="M500,445 H546"/>
+              <rect class="d-project" x="552" y="416" width="328" height="58" rx="8"/>
+              <text class="d-t" x="568" y="440">이미 있는 파일은 건드리지 않음</text>
+              <text class="d-s" x="568" y="460">project/, plans/, llm-wiki/의 내용 보존</text>
+
+              <rect class="d-box" x="20" y="492" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="516">7. 옛 경로 안내</text>
+              <text class="d-s" x="36" y="536">0.8부터 안 쓰는 파일이 있으면 지워도 된다고 출력</text>
+
+              <rect class="d-box" x="20" y="568" width="480" height="58" rx="8"/>
+              <text class="d-t" x="36" y="592">8. 완료 메시지</text>
+              <text class="d-s" x="36" y="612">installed 또는 updated &lt;이전&gt; -&gt; &lt;새 버전&gt;, 다음 할 일</text>
+
+              <path class="d-track" marker-end="url(#a-track)" d="M260,78 V90"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M260,154 V166"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M260,230 V242"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M260,306 V318"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M260,382 V410"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M260,474 V486"/>
+              <path class="d-track" marker-end="url(#a-track)" d="M260,550 V562"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption>남색은 중앙 소유를 바꾸는 단계, 초록은 프로젝트 소유를 다루는 단계입니다. <code>INSTALLATION.yml</code>에는 <code>harness_version</code>, <code>source_revision</code>, <code>installed_at</code>, <code>adapters</code>가 기록됩니다.</figcaption>
+      </figure>
+
+      <div class="prose">
+        <h3>검사 (lint)</h3>
+        <p>lint 스크립트가 snapshot 안에 들어 있어서, 프로젝트 CI는 중앙 저장소 없이 그대로 실행할 수 있습니다. error가 하나라도 있으면 exit code 1로 실패합니다.</p>
+      </div>
+      <div class="code"><pre><code># 프로젝트 안에서 (CI에 그대로 넣는다)
+python .engineering/team/harness.py lint
+
+# project 문서를 채우는 동안 (placeholder 검사를 건너뜀)
+python .engineering/team/harness.py lint --allow-placeholders
+
+# 중앙 checkout에서 실행: 위 검사 + 중앙 원본과의 drift
+python ~/harness/.engineering/team/harness.py lint --project /path/to/my-project</code></pre></div>
+      <div class="table-wrap" role="region" aria-label="lint 검사 항목과 수준" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">검사</th><th scope="col">수준</th></tr></thead>
+          <tbody>
+            <tr><td>필수 파일 누락</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td>root adapter(<code>AGENTS.md</code>, <code>CLAUDE.md</code>)를 직접 수정함</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td><code>team/</code> 파일을 수정·추가·삭제함, 설치 버전이 다름 (중앙 checkout에서 실행할 때)</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td>project 문서에 채우지 않은 <code>{{…}}</code> placeholder</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td><code>DEV-*</code> 항목에 <code>risk:</code>가 없거나 형식이 틀림</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td>S1/S2 <code>DEV-*</code> 항목에 engineering review 기록이 없음</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td>Wiki page가 <code>index.md</code>에 없음, <code>sources</code>가 비어 있음</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td>Wiki <code>sources</code>의 <code>SRC-…</code>가 <code>MANIFEST.md</code>에 없음, <code>code:</code>/<code>doc:</code> 경로가 없음</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td>raw 파일이 <code>MANIFEST.md</code>에 없거나 내용이 바뀜 (sha256)</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td><code>AGENTS.md</code> 100줄 초과, team 문서의 깨진 링크</td><td><span class="lvl err">error</span></td></tr>
+            <tr><td>project 문서의 깨진 링크, 완료된 plan이 <code>active/</code>에 남음</td><td><span class="lvl warn">warning</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose muted"><code>risk</code> 필드가 생기기 전(2026-08-24 이전 날짜)의 <code>DEV-*</code> 항목은 <code>risk:</code>가 없어도 warning으로만 보고됩니다.</p>
+    </section>
+
+    <!-- 9 -->
+    <section id="faq" aria-labelledby="h-faq">
+      <div class="prose">
+        <h2 id="h-faq">자주 하는 질문</h2>
+      </div>
+      <details>
+        <summary>우리 프로젝트에만 있는 규칙은 어디에 쓰나요?</summary>
+        <div>
+          <p><code>.engineering/project/AGENT-NOTES.md</code>에 짧은 명령형 한 줄로 씁니다. 이 파일은 프로젝트 소유라 install이 덮어쓰지 않습니다. 구조, 관례, 명령, 제약처럼 다른 문서에 속하는 사실은 해당 문서(<code>ARCHITECTURE.md</code>, <code>CONVENTIONS.md</code>, <code>COMMANDS.md</code>, <code>CONSTRAINTS.md</code>, <code>STACK.md</code>)에 씁니다. 기한이 있는 규칙은 만료 시점을 적습니다.</p>
+          <div class="code"><pre><code>- 배포 전 반드시 ./scripts/preflight를 실행한다
+- legacy/ 폴더는 리팩터링하지 않는다 (2026-09 폐기 예정)</code></pre></div>
+        </div>
+      </details>
+      <details>
+        <summary><code>AGENTS.md</code>를 직접 고치면 안 되나요?</summary>
+        <div>
+          <p>안 됩니다. root <code>AGENTS.md</code>와 <code>CLAUDE.md</code>는 중앙 소유라 다음 install에서 원본으로 바뀝니다. 고친 내용은 <code>*.harness-backup-&lt;timestamp&gt;</code> 파일로만 남고, 그 전까지는 lint가 "centrally managed" error를 냅니다. 팀 공통 규칙을 바꾸고 싶으면 중앙 Harness 저장소에 변경을 제안합니다.</p>
+        </div>
+      </details>
+      <details>
+        <summary>에이전트가 지시문을 실제로 읽고 있는지 어떻게 확인하나요?</summary>
+        <div>
+          <p>Harness는 에이전트가 세션 시작 시 root <code>AGENTS.md</code>/<code>CLAUDE.md</code>를 자동으로 읽어야 동작하고, 읽지 못해도 아무것도 알려 주지 않습니다. 설치 후 프로젝트 루트에서 새 세션을 열고, 파일을 열지 말고 지시문의 Coding Rule 6을 인용해 달라고 물어보세요. 기대하는 답은 다음과 같습니다.</p>
+          <div class="code"><pre><code>Extract duplication on the third occurrence, not the second.</code></pre></div>
+          <p>답하지 못하면 그 세션에서 Harness는 꺼져 있습니다. Claude Code에서는 <code>/memory</code>로 로드된 지시문 파일을 볼 수 있습니다. OS 임시 디렉터리 아래에 둔 프로젝트에서는 Claude Code가 <code>CLAUDE.md</code>를 로드하지 않는 것이 관찰되었으니, 프로젝트는 일반 작업 폴더에 둡니다.</p>
+        </div>
+      </details>
+      <details>
+        <summary>의도적으로 다루지 않는 것은 무엇인가요?</summary>
+        <div>
+          <ul>
+            <li>에이전트 위임·오케스트레이션: 특정 도구에 의존하게 되므로 각 도구의 설정에서 합니다.</li>
+            <li>모든 대화의 기록: 재사용 가치가 확인된 것만 남깁니다. Wiki가 처음에 비어 있는 것은 정상입니다.</li>
+            <li>세션 밖에서 일어난 운영 장애의 자동 수집.</li>
+          </ul>
+          <p>code hygiene, doc gardening, wiki lint 같은 유지보수는 사람이 요청할 때만 하고 기능 작업과 섞지 않습니다.</p>
+        </div>
+      </details>
+      <details>
+        <summary>알려진 한계는 무엇인가요?</summary>
+        <div>
+          <p><code>review:</code> 필드는 에이전트의 자기 신고입니다. lint는 기록이 있는지만 보고, 리뷰를 실제로 했는지는 검증하지 못합니다.</p>
+          <p>또한 다음은 아직 실사용으로 검증되지 않았습니다.</p>
+          <ul>
+            <li>줄인 문서로 실제 프로젝트에서 에이전트의 준수율이 유지되는가 (0.7 pilot은 이전 구조에서 수행됨)</li>
+            <li>LLM Wiki의 실제 Ingest, Query, promotion</li>
+            <li>여러 사람이 쓰는 팀에서의 장기 운영</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>지시문끼리, 또는 문서와 code가 서로 다르면 무엇을 따르나요?</summary>
+        <div>
+          <p>전역 우선순위는 없고 정보 종류마다 권위자가 다릅니다. 팀 공통 절차와 리뷰 기준은 <code>.engineering/team/</code>, 의도된 구조·관례·제약·명령은 <code>.engineering/project/</code>의 해당 문서, 현재 실제 동작은 live code와 재현 가능한 실행 결과입니다. Wiki는 항상 파생 자료라 어떤 권위자도 override하지 못합니다. 문서와 code가 다르면 code 결함, 승인되지 않은 변경, 낡은 문서, 환경 차이 중 무엇인지 판정합니다.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Harness 자체를 고치려면요?</summary>
+        <div>
+          <p>중앙 저장소에서 <code>.engineering/team/</code>을 고친 뒤 아래 둘을 실행합니다. adapter를 고쳤으면 root의 사본도 맞춥니다(lint가 잡습니다). 규칙을 문서에 더하기 전에 lint나 test로 강제할 수 있는지 먼저 봅니다.</p>
+          <div class="code"><pre><code>python .engineering/team/harness.py lint
+python tests/test_harness.py</code></pre></div>
+        </div>
+      </details>
+
+      <footer>
+        <p>원본: <a href="https://openai.com/ko-KR/index/harness-engineering/">OpenAI, Harness Engineering</a>, <a href="https://google.github.io/eng-practices/">Google Engineering Practices</a>, <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">Karpathy, LLM Wiki</a>. 이 페이지의 내용은 저장소의 <code>README.md</code>, <code>AGENTS.md</code>, <code>.engineering/team/</code> 문서와 <code>harness.py</code>를 기준으로 합니다. 둘이 다르면 저장소 문서가 맞습니다.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-btn');
+  var modes = ['auto', 'light', 'dark'];
+  var names = { auto: '자동', light: '밝게', dark: '어둡게' };
+  var mode = 'auto';
+  try { mode = localStorage.getItem('harness-guide-theme') || 'auto'; } catch (e) { /* storage unavailable on some file:// setups; fall back to auto */ }
+  function apply() {
+    if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    btn.textContent = '테마: ' + names[mode];
+  }
+  apply();
+  btn.addEventListener('click', function () {
+    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+    try { localStorage.setItem('harness-guide-theme', mode); } catch (e) { /* not persisted; the choice still applies to this view */ }
+    apply();
+  });
+
+  document.querySelectorAll('.code').forEach(function (box) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.textContent = '복사';
+    b.addEventListener('click', function () {
+      var text = box.querySelector('code').innerText;
+      var done = function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { b.textContent = '선택해서 복사하세요'; });
+      } else { b.textContent = '선택해서 복사하세요'; }
+    });
+    box.appendChild(b);
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          var on = a.getAttribute('href') === '#' + en.target.id;
+          if (on) {
+            a.setAttribute('aria-current', 'true');
+            var nav = a.closest('nav');
+            if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft - 16;
+          }
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
