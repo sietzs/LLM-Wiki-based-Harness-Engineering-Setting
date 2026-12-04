@@ -4,6 +4,8 @@
 >
 > 현재 버전: `0.8.0-rc.2` · 필요한 것: Python 3 (Windows, macOS, Linux)
 
+처음 읽는다면 그림으로 정리한 가이드 [docs/harness-guide.html](./docs/harness-guide.html)을 브라우저로 먼저 연다.
+
 ## 1. 무엇인가
 
 프로젝트 저장소에 `.engineering/` 폴더와 `AGENTS.md`를 설치한다. 설치 후 에이전트는:
@@ -31,6 +33,7 @@
 
 ```text
 AGENTS.md, CLAUDE.md         에이전트 진입점 (중앙 소유 — install이 교체)
+docs/harness-guide.html      처음 읽는 사람용 시각 가이드 (이 저장소에만 있고 설치되지 않는다)
 .engineering/
 ├── team/                    중앙 소유 — install이 통째로 교체, 프로젝트에서는 읽기 전용
 │   ├── HARNESS.md           type별 규칙, 위험도, 계획, 검증, 기록, 권위
@@ -65,6 +68,8 @@ python ~/harness/.engineering/team/harness.py install --project /path/to/my-proj
 - `.engineering/project/`, `plans/`, `llm-wiki/` → **없는 파일만** 추가. 기존 내용은 건드리지 않는다
 
 Claude Code를 쓰지 않으면 `--no-claude`. backup 파일은 `.gitignore`에 `*.harness-backup-*`를 추가해 두면 편하다.
+
+**지시문이 로드되는지 확인.** Harness는 에이전트가 세션 시작 시 root `AGENTS.md`/`CLAUDE.md`를 자동으로 읽어야 동작하고, 읽지 못해도 아무것도 알려주지 않는다. 설치 후 프로젝트 루트에서 새 세션을 열고, 파일을 열지 말고 지시문의 Coding Rule 6을 인용해 달라고 묻는다. 기대하는 답은 `Extract duplication on the third occurrence, not the second.`이다. 답하지 못하면 그 세션에서 Harness는 꺼져 있다. Claude Code에서는 `/memory`로 로드된 지시문 파일을 볼 수 있다. OS 임시 디렉터리 아래에 둔 프로젝트는 Claude Code에서 `CLAUDE.md`가 로드되지 않는 것이 관찰되었으니, 프로젝트는 일반 작업 폴더에 둔다.
 
 설치 직후 project 문서는 placeholder 상태다. 프로젝트 루트에서 에이전트에게:
 
@@ -155,3 +160,5 @@ python tests/test_harness.py
 ```
 
 규칙을 문서에 더하기 전에 lint나 test로 강제할 수 있는지 먼저 본다.
+
+`docs/harness-guide.html`은 규칙을 다시 서술한 것이므로, `.engineering/team/` 문서나 `harness.py`의 동작이 바뀌면 같은 변경에서 가이드도 고친다.
