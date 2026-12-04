@@ -1,27 +1,8 @@
 # Raw Source Manifest
 
-## 사용 규칙
+`raw/`의 모든 파일을 등록한다. 규칙은 `.engineering/team/WIKI.md` 2절에 있다. 기존 행은 지우지 않는다. 정정은 새 파일과 새 행으로 추가하고 이전 행의 status를 `superseded`로 바꾼다. sha256은 `harness.py lint`가 미등록 파일에 대해 출력한다.
 
-모든 Raw Source는 stable `source_id`로 이 문서에 등록한다. 기존 entry는 history 보존을 위해 삭제하지 않는다. 정정은 새 entry와 `supersedes` 관계로 추가한다.
+<!-- 행 예: | SRC-2026-001 | 2026-01-15-payment-requirements.md | URL 또는 문서 출처 | 2026-01-15 | <sha256> | active | -->
 
-## Sources
-
-<!-- 아래 template block을 source마다 복사하고 실제 값으로 교체한다. -->
-
-```yaml
-# source_id: SRC-{{YYYY}}-{{NNN}}
-# title: "{{source title}}"
-# source_type: requirement|design-input|incident-report|external-reference
-# path: raw/{{category}}/{{filename}}
-# origin: "{{URL, system, or document reference}}"
-# origin_version: "{{version/date/hash}}"
-# captured_at: "{{ISO-8601}}"
-# approved_by: "{{role/person/policy}}"
-# content_hash: "sha256:{{hash}}"
-# sensitivity: public|internal|confidential|restricted
-# status: active|superseded|withdrawn
-# supersedes: []
-# notes: "{{redaction/conversion/retention notes}}"
-```
-
-초기 template에는 등록된 source가 없다.
+| ID | path | origin | captured | sha256 | status |
+|---|---|---|---|---|---|

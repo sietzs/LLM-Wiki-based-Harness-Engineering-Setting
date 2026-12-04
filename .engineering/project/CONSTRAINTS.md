@@ -1,80 +1,23 @@
 ---
-document_type: project-canonical
-owner: "harness-maintainer (개인)"
-last_verified: "2026-08-29"
-verification_source:
-  - "core/AUTHORITY.md · 저장소 운영 방침"
+last_verified: "2026-12-04"
 ---
 
-# Project Constraints
+# Constraints
 
-## 1. 목적
-
-구현 선택을 제한하는 프로젝트 고유의 보안, 데이터, 호환성, 성능, 운영과 변경 금지 조건을 기록한다. 선호가 아니라 위반 시 실제 위험이 있는 제약만 canonical로 둔다.
-
-## 2. Constraint Format
-
-각 제약은 다음을 포함한다.
-
-```yaml
-id: CONSTRAINT-001
-level: MUST|SHOULD
-scope: <modules/environments/data>
-rule: <clear requirement>
-reason: <risk or obligation>
-evidence: <policy/SLO/contract/test>
-enforcement: <lint/test/runtime/manual review>
-owner: <role/team>
-exception_process: <link or none>
-```
-
-## 3. Security and Privacy
-
-| ID | level | rule/scope | reason/evidence | enforcement |
+| ID | 제약 | 범위 | 이유·근거 | 강제 수단 |
 |---|---|---|---|---|
-| SEC-01 | MUST | 저장소에 비밀·토큰·개인정보를 두지 않는다 (순수 공개 문서) | 운영 방침 | 리뷰 |
+| C-01 | 저장소에 secret, token, 개인정보를 두지 않는다 | 전체 | 공개 가능한 문서 저장소 | 리뷰 |
+| C-02 | install은 프로젝트 소유 파일(`.engineering/project/`, `plans/`, `llm-wiki/`)을 수정하거나 지우지 않는다. 없는 파일만 추가한다 | `harness.py install` | 프로젝트의 누적 기록 손실 방지 | `tests/test_harness.py` |
+| C-03 | 다른 내용의 adapter를 교체할 때는 반드시 backup을 남긴다 | `harness.py install` | 사용자가 직접 쓴 지침 보존 | `tests/test_harness.py` |
+| C-04 | 표준 라이브러리 밖의 dependency를 추가하지 않는다 | `harness.py`, tests | clone 즉시 어느 OS에서나 실행 | 리뷰 |
+| C-05 | 설치된 프로젝트의 directory·기록 형식 contract를 바꾸면 migration을 `VERSION.md`에 적는다 | `.engineering/team/` | pilot 프로젝트가 이미 사용 중 | 리뷰 |
 
-예시를 그대로 규칙으로 채택하지 않는다. 프로젝트 정책으로 확인된 내용만 기록한다.
+## 건드리면 안 되는 영역
 
-## 4. Data Integrity and Retention
+| 경로/시스템 | 제한 | 이유 |
+|---|---|---|
+| `LICENSE` | 수정 금지 | 소유자 결정 사항 |
 
-| ID | level | rule/scope | recovery/retention | enforcement |
-|---|---|---|---|---|
-| DATA-01 | MUST | 설치 스크립트는 대상 프로젝트 기존 파일을 덮기 전 백업한다 | `.harness-backup-*` | install 코드 |
+## 팀 규칙의 예외
 
-## 5. Compatibility
-
-| ID | contract | supported range | change/migration rule | enforcement |
-|---|---|---|---|---|
-| COMP-01 | 문서 스키마 | 설치본은 `scripts/update` 로만 갱신 | 버전은 VERSION.md 단일 출처 | lint-harness |
-
-## 6. Performance and Capacity
-
-| ID | journey/resource | objective/budget | measurement | escalation |
-|---|---|---|---|---|
-
-검증되지 않은 숫자를 hard requirement로 만들지 않는다.
-
-## 7. Reliability and Operations
-
-
-## 8. Environment and Deployment
-
-| 환경 | 허용 작업 | 금지 작업 | approval/runbook |
-|---|---|---|---|
-
-## 9. Protected Areas
-
-| path/system | restriction | reason | allowed workflow |
-|---|---|---|---|
-
-## 10. Exceptions
-
-Exception record는 rule, scope, evidence, owner, approver, expiry와 replacement control을 포함한다. 만료 없는 예외도 review cadence를 가진다.
-
-| constraint ID | scope | reason | approved by | expiry | replacement control |
-|---|---|---|---|---|---|
-
-## 11. Change Protocol
-
-MUST constraint 변경은 기본적으로 S2다. 단순 문구 수정이 아니라 위험 수용 범위를 바꾸므로 evidence, owner 승인, migration과 enforcement 갱신이 필요하다.
+없음

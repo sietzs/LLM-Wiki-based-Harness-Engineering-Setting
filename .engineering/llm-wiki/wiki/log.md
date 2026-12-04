@@ -1,27 +1,5 @@
 # Wiki Log
 
-> Chronological append-only history. 기존 entry를 수정, 삭제 또는 재정렬하지 않는다.
+Wiki가 언제 왜 바뀌었는지의 기록이다. append-only: 기존 항목을 수정하거나 재정렬하지 않는다.
 
-## Entry Format
-
-```markdown
-## [YYYY-MM-DD] <ingest|promotion|lint|repair|status-change> | <short title>
-
-- Actor/workflow: <agent, person, automation>
-- Sources: <source IDs or evidence>
-- Pages: <created/updated/status-changed pages>
-- Summary: <what changed and why>
-- Verification: <lint/review evidence>
-- Open items: <contradictions/gaps or none>
-```
-
----
-
-## [2026-08-19] initialization | Empty Wiki structure created
-
-- Actor/workflow: Harness template initialization
-- Sources: none
-- Pages: `index.md`, `log.md`, `_PAGE-TEMPLATE.md`
-- Summary: Raw + Wiki + Schema 구조를 초기화했으며 content page는 아직 없다.
-- Verification: template structure review
-- Open items: project-specific schema instantiation and first approved ingest
+형식: `## [YYYY-MM-DD] ingest | promotion | lint | status-change — 짧은 제목` 아래에 sources, 바뀐 page, 이유를 적는다.
